@@ -7,7 +7,7 @@
 
   <title>Zenvora — Find Talent. Offer Services. Discover Work.</title>
 
-  <meta name="description" content="Zenvora connects buyers, sellers, freelancers and businesses through a global marketplace for services, projects and jobs.">
+  <meta name="description" content="Discover services, hire professionals, publish projects and find work on Zenvora's global marketplace.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,13 +19,401 @@
 
 <body>
 
-  <div id="app">
+  <!-- HEADER -->
 
-    <!-- PAGE CONTENT WILL GO HERE -->
+  <header class="site-header">
+    <div class="container navbar">
 
-  </div>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">Z</span>
+        <span>ZENVORA</span>
+      </a>
 
-  <script src="app.js"></script>
+      <nav class="nav-links">
+        <a href="#marketplace">Explore</a>
+        <a href="#services">Services</a>
+        <a href="#projects">Projects</a>
+        <a href="#jobs">Jobs</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline">Log in</a>
+        <a href="register.html" class="btn btn-primary">Join Zenvora</a>
+      </div>
+
+    </div>
+  </header>
+
+
+  <!-- HERO SECTION -->
+
+  <section class="hero">
+
+    <div class="container hero-content">
+
+      <span class="hero-label">
+        YOUR GLOBAL MARKETPLACE
+      </span>
+
+      <h1>
+        Find talent.<br>
+        Offer services.<br>
+        <span>Discover work.</span>
+      </h1>
+
+      <p>
+        Connect with professionals, discover services,
+        find projects and explore opportunities.
+        Everything you need in one marketplace.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="register.html?type=buyer" class="btn btn-primary">
+          Find a Professional
+        </a>
+
+        <a href="register.html?type=seller" class="btn btn-outline">
+          Become a Seller
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- SEARCH SECTION -->
+
+  <section class="search-section">
+
+    <div class="container">
+
+      <form class="search-box" id="marketplaceSearch">
+
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search services, projects, professionals or jobs..."
+          aria-label="Search marketplace"
+        >
+
+        <button type="submit" class="btn btn-primary">
+          Search
+        </button>
+
+      </form>
+
+    </div>
+
+  </section>
+
+
+  <!-- MARKETPLACE SECTION -->
+
+  <main class="marketplace" id="marketplace">
+
+    <div class="container">
+
+      <div class="section-heading">
+
+        <div>
+          <h2>Explore the marketplace</h2>
+
+          <p>
+            Discover what buyers and sellers are offering.
+          </p>
+        </div>
+
+        <a href="register.html" class="btn btn-outline">
+          Get Started
+        </a>
+
+      </div>
+
+
+      <!-- CATEGORY FILTERS -->
+
+      <div class="category-list" id="categoryFilters">
+
+        <button class="category-item active" data-category="all">
+          All Posts
+        </button>
+
+        <button class="category-item" data-category="services" id="services">
+          Services
+        </button>
+
+        <button class="category-item" data-category="projects" id="projects">
+          Projects
+        </button>
+
+        <button class="category-item" data-category="jobs" id="jobs">
+          Jobs
+        </button>
+
+        <button class="category-item" data-category="updates">
+          Professional Updates
+        </button>
+
+      </div>
+
+
+      <!-- FEED AND SIDEBAR -->
+
+      <div class="marketplace-grid">
+
+        <section class="feed" id="marketplaceFeed">
+
+          <!-- SAMPLE SELLER POST -->
+
+          <article class="post-card" data-category="services">
+
+            <div class="post-header">
+
+              <div class="user-info">
+
+                <div class="avatar">JD</div>
+
+                <div>
+                  <h4>John Designs</h4>
+                  <span>Seller · Lagos, Nigeria</span>
+                </div>
+
+              </div>
+
+              <span class="post-type">
+                SERVICE
+              </span>
+
+            </div>
+
+            <h3>Professional Website Design for Your Business</h3>
+
+            <p>
+              I create modern, responsive and professional websites
+              for businesses, startups and individuals.
+              Let's build your online presence.
+            </p>
+
+            <div class="post-meta">
+              <span>Web Development</span>
+              <span>Delivery: 7 days</span>
+              <span>Worldwide</span>
+            </div>
+
+            <div class="post-footer">
+
+              <span class="post-price">From ₦100,000</span>
+
+              <a href="login.html" class="btn btn-primary">
+                View Service
+              </a>
+
+            </div>
+
+          </article>
+
+
+          <!-- SAMPLE BUYER POST -->
+
+          <article class="post-card" data-category="projects">
+
+            <div class="post-header">
+
+              <div class="user-info">
+
+                <div class="avatar">AM</div>
+
+                <div>
+                  <h4>Alex Morgan</h4>
+                  <span>Buyer · United Kingdom</span>
+                </div>
+
+              </div>
+
+              <span class="post-type">
+                PROJECT
+              </span>
+
+            </div>
+
+            <h3>Looking for a Developer to Build an E-commerce Website</h3>
+
+            <p>
+              I need an experienced developer to build a modern
+              e-commerce website with product management,
+              payment integration and an admin dashboard.
+            </p>
+
+            <div class="post-meta">
+              <span>Web Development</span>
+              <span>Remote project</span>
+              <span>Proposals welcome</span>
+            </div>
+
+            <div class="post-footer">
+
+              <span class="post-price">Budget: $500–$800</span>
+
+              <a href="login.html" class="btn btn-primary">
+                Submit Proposal
+              </a>
+
+            </div>
+
+          </article>
+
+
+          <!-- SAMPLE BUYER JOB POST -->
+
+          <article class="post-card" data-category="jobs">
+
+            <div class="post-header">
+
+              <div class="user-info">
+
+                <div class="avatar">TS</div>
+
+                <div>
+                  <h4>Tech Solutions Ltd</h4>
+                  <span>Buyer · Canada</span>
+                </div>
+
+              </div>
+
+              <span class="post-type">
+                JOB
+              </span>
+
+            </div>
+
+            <h3>Remote Frontend Developer Wanted</h3>
+
+            <p>
+              We are looking for a frontend developer with
+              HTML, CSS and JavaScript experience to join
+              our remote development team.
+            </p>
+
+            <div class="post-meta">
+              <span>Technology</span>
+              <span>Remote</span>
+              <span>Full-time</span>
+            </div>
+
+            <div class="post-footer">
+
+              <span class="post-price">Salary: Negotiable</span>
+
+              <a href="login.html" class="btn btn-primary">
+                Apply Now
+              </a>
+
+            </div>
+
+          </article>
+
+        </section>
+
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+          <div class="sidebar-card">
+
+            <h3>Welcome to Zenvora</h3>
+
+            <p>
+              A connected marketplace where buyers and sellers
+              meet, exchange value and discover opportunities.
+            </p>
+
+            <a href="register.html" class="btn btn-primary" style="margin-top:16px; width:100%;">
+              Create an Account
+            </a>
+
+          </div>
+
+
+          <div class="sidebar-card">
+
+            <h3>What can you do?</h3>
+
+            <p>
+              <strong>Buyers:</strong> Find professionals,
+              purchase services, publish projects and jobs.
+            </p>
+
+            <p style="margin-top:12px;">
+              <strong>Sellers:</strong> Offer services,
+              submit proposals and apply for jobs.
+            </p>
+
+          </div>
+
+
+          <div class="sidebar-card">
+
+            <h3>Built for Everyone</h3>
+
+            <p>
+              Discover professionals and opportunities
+              across locations and industries.
+            </p>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <!-- FOOTER -->
+
+  <footer class="site-footer">
+
+    <div class="container">
+
+      <div class="footer-content">
+
+        <div>
+          <a href="index.html" class="brand" style="color:white;">
+            <span class="brand-mark" style="background:white;color:#142D4E;">
+              Z
+            </span>
+            <span>ZENVORA</span>
+          </a>
+
+          <p>
+            Find talent. Offer services. Discover work.
+          </p>
+        </div>
+
+        <div>
+          <h3>Marketplace</h3>
+          <p>Services · Projects · Jobs</p>
+        </div>
+
+        <div>
+          <h3>Company</h3>
+          <p>About · Contact · Help</p>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        © 2026 Zenvora. All rights reserved.
+      </div>
+
+    </div>
+
+  </footer>
+
 
 </body>
 </html>
