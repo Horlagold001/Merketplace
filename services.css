@@ -1,0 +1,149 @@
+/* ==========================================
+   ZENVORA MARKETPLACE
+   SERVICES PAGE STYLES
+========================================== */
+
+.services-page {
+    min-height: 100vh;
+    padding-bottom: 100px;
+    background: #F4F7FB;
+}
+
+/* HERO */
+
+.services-hero {
+    padding: 85px 20px 75px;
+    text-align: center;
+    background: #FFFFFF;
+}
+
+.services-hero h1 {
+    margin: 15px 0;
+    color: #142D4E;
+    font-family: var(--font-heading, sans-serif);
+    font-size: clamp(30px, 5vw, 46px);
+    font-weight: 800;
+}
+
+.services-hero p {
+    max-width: 580px;
+    margin: 0 auto 28px;
+    color: #68778B;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* SERVICES CONTENT */
+
+.services-content {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 65px 25px;
+}
+
+.services-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.services-heading h2 {
+    margin: 0 0 8px;
+    color: #142D4E;
+    font-family: var(--font-heading, sans-serif);
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.services-heading p {
+    margin: 0;
+    color: #68778B;
+    font-size: 14px;
+}
+
+/* CATEGORY FILTER */
+
+.services-filter {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.services-filter label {
+    color: #142D4E;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.services-filter select {
+    min-width: 220px;
+    min-height: 44px;
+    padding: 0 13px;
+    border: 1px solid #DCE3ED;
+    border-radius: 9px;
+    outline: none;
+    background: #FFFFFF;
+    color: #142D4E;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.services-filter select:focus {
+    border-color: #3978D5;
+}
+
+/* SERVICES FEED */
+
+.services-feed {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    min-height: 180px;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .services-hero {
+        padding: 65px 18px 55px;
+    }
+
+    .services-hero h1 {
+        font-size: 32px;
+    }
+
+    .services-hero p {
+        font-size: 14px;
+    }
+
+    .services-content {
+        padding: 45px 18px;
+    }
+
+    .services-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .services-heading h2 {
+        font-size: 22px;
+    }
+
+    .services-filter {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .services-filter select {
+        width: 100%;
+    }
+
+    .services-feed {
+        grid-template-columns: 1fr;
+    }
+}
