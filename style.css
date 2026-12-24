@@ -127,6 +127,20 @@ button {
   flex-shrink: 0;
 }
 
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--blue);
+  color: #FFFFFF;
+  border-radius: 11px;
+  font-family: var(--font-heading);
+  font-size: 23px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
 /* MOBILE NAVIGATION */
 
 @media (max-width: 600px) {
