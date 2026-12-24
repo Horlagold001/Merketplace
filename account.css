@@ -1,0 +1,382 @@
+/* ==========================================
+   ZENVORA ACCOUNT PAGE
+========================================== */
+
+.account-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 45px 24px 100px;
+}
+
+.account-intro {
+    margin-bottom: 30px;
+}
+
+.section-label {
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.account-intro h1 {
+    margin: 10px 0;
+    color: var(--navy);
+    font-family: var(--font-heading);
+    font-size: 34px;
+}
+
+.account-intro p {
+    color: #68778B;
+    font-size: 15px;
+}
+
+
+/* PROFILE OVERVIEW */
+
+.profile-overview {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    margin-bottom: 30px;
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 15px;
+}
+
+.profile-avatar {
+    width: 75px;
+    height: 75px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #EAF1FC;
+    color: var(--blue);
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.profile-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-details h2 {
+    margin: 0 0 5px;
+    color: var(--navy);
+    font-size: 20px;
+}
+
+.profile-details p {
+    margin: 0 0 8px;
+    color: #7A8798;
+    font-size: 13px;
+}
+
+.account-role {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #EDF3FC;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.edit-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border: 1px solid var(--blue);
+    border-radius: 8px;
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.edit-profile-btn:hover {
+    background: var(--blue);
+    color: #FFFFFF;
+}
+
+
+/* ACCOUNT LAYOUT */
+
+.account-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 25px;
+    align-items: start;
+}
+
+
+/* SIDEBAR */
+
+.account-sidebar {
+    padding: 20px 14px;
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 13px;
+}
+
+.account-sidebar h3 {
+    margin: 0 0 18px;
+    padding: 0 10px;
+    color: var(--navy);
+    font-size: 15px;
+}
+
+.account-menu-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 11px;
+    margin-bottom: 5px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #65758A;
+    text-align: left;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.account-menu-link span {
+    width: 20px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.account-menu-link:hover,
+.account-menu-link.active {
+    background: #EDF3FC;
+    color: var(--blue);
+}
+
+.logout-link {
+    margin-top: 15px;
+    border-top: 1px solid #E5EAF1;
+    border-radius: 0;
+    padding-top: 18px;
+    color: #D34A4A;
+}
+
+.logout-link:hover {
+    background: #FFF1F1;
+    color: #C53030;
+}
+
+
+/* MAIN DASHBOARD */
+
+.account-main {
+    min-width: 0;
+}
+
+.account-section-heading {
+    margin-bottom: 18px;
+}
+
+.account-section-heading h2 {
+    margin: 0 0 6px;
+    color: var(--navy);
+    font-size: 19px;
+}
+
+.account-section-heading p {
+    margin: 0;
+    color: #7A8798;
+    font-size: 13px;
+}
+
+
+/* STATISTICS */
+
+.account-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.account-stat-card {
+    padding: 20px 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 12px;
+}
+
+.stat-label {
+    display: block;
+    margin-bottom: 12px;
+    color: #77869A;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.account-stat-card strong {
+    color: var(--navy);
+    font-family: var(--font-heading);
+    font-size: 27px;
+}
+
+
+/* QUICK ACTIONS */
+
+.quick-heading {
+    margin-top: 35px;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.quick-action-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 18px;
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.quick-action-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-2px);
+}
+
+.quick-action-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #EDF3FC;
+    color: var(--blue);
+    font-size: 20px;
+}
+
+.quick-action-card h3 {
+    margin: 2px 0 6px;
+    color: var(--navy);
+    font-size: 14px;
+}
+
+.quick-action-card p {
+    margin: 0;
+    color: #7A8798;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* RECENT ACTIVITY */
+
+.recent-activity {
+    margin-top: 35px;
+    padding: 22px;
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 12px;
+}
+
+.recent-activity #recentActivityList {
+    min-height: 60px;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 950px) {
+    .account-layout {
+        grid-template-columns: 210px 1fr;
+        gap: 16px;
+    }
+
+    .account-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+@media (max-width: 650px) {
+
+    .account-page {
+        padding: 30px 14px 100px;
+    }
+
+    .account-intro h1 {
+        font-size: 27px;
+    }
+
+    .profile-overview {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 18px;
+    }
+
+    .profile-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 22px;
+    }
+
+    .profile-details h2 {
+        font-size: 17px;
+    }
+
+    .edit-profile-btn {
+        width: 100%;
+    }
+
+    .account-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .account-sidebar {
+        padding: 15px;
+    }
+
+    .account-sidebar h3 {
+        margin-bottom: 12px;
+    }
+
+    .account-menu-link {
+        padding: 11px;
+    }
+
+    .account-stats {
+        gap: 10px;
+    }
+
+    .account-stat-card {
+        padding: 16px 13px;
+    }
+
+    .account-stat-card strong {
+        font-size: 23px;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .recent-activity {
+        padding: 17px;
+    }
+}
