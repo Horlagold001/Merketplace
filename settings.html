@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your Zenvora account settings.">
+    <title>Settings | Zenvora</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="settings.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="navbar">
+            <a href="index.html" class="brand">
+                <span class="brand-mark">Z</span>
+                <span>Zenvora</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="search.html">Search</a>
+                <a href="services.html">Services</a>
+                <a href="projects.html">Projects</a>
+                <a href="jobs.html">Jobs</a>
+                <a href="post.html">Post</a>
+                <a href="messages.html">Messages</a>
+                <a href="account.html">Account</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="login.html" class="btn-login">Log in</a>
+                <a href="register.html" class="btn-primary">Join Zenvora</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="settings-page">
+
+        <section class="settings-intro">
+            <a href="account.html" class="back-link">← Back to Account</a>
+            <h1>Settings</h1>
+            <p>Manage your account preferences and security.</p>
+        </section>
+
+        <div class="settings-layout">
+
+            <aside class="settings-sidebar">
+                <a href="#account-preferences" class="settings-nav active">
+                    Account Preferences
+                </a>
+
+                <a href="#notifications" class="settings-nav">
+                    Notifications
+                </a>
+
+                <a href="#privacy" class="settings-nav">
+                    Privacy
+                </a>
+
+                <a href="#security" class="settings-nav">
+                    Security
+                </a>
+
+                <a href="#danger-zone" class="settings-nav danger-link">
+                    Delete Account
+                </a>
+            </aside>
+
+            <div class="settings-content">
+
+                <!-- ACCOUNT PREFERENCES -->
+                <section class="settings-card" id="account-preferences">
+                    <h2>Account Preferences</h2>
+                    <p class="settings-description">
+                        Manage your basic account preferences.
+                    </p>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Language</h3>
+                            <p>Choose your preferred language.</p>
+                        </div>
+
+                        <select id="languagePreference">
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Country</h3>
+                            <p>Set your country or region.</p>
+                        </div>
+
+                        <select id="countryPreference">
+                            <option value="">Select country</option>
+                            <option value="Nigeria">Nigeria</option>
+                            <option value="Ghana">Ghana</option>
+                            <option value="Kenya">Kenya</option>
+                            <option value="South Africa">South Africa</option>
+                            <option value="United States">United States</option>
+                            <option value="United Kingdom">United Kingdom</option>
+                            <option value="Canada">Canada</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS -->
+                <section class="settings-card" id="notifications">
+                    <h2>Notifications</h2>
+                    <p class="settings-description">
+                        Choose which updates you want to receive.
+                    </p>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Email Notifications</h3>
+                            <p>Receive important updates by email.</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="emailNotifications" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>New Messages</h3>
+                            <p>Get notified when someone messages you.</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="messageNotifications" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Marketplace Updates</h3>
+                            <p>Receive updates about services, projects and jobs.</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="marketplaceNotifications" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- PRIVACY -->
+                <section class="settings-card" id="privacy">
+                    <h2>Privacy</h2>
+                    <p class="settings-description">
+                        Control how people discover your account.
+                    </p>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Public Profile</h3>
+                            <p>Allow other users to view your profile.</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="publicProfile" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Search Visibility</h3>
+                            <p>Allow your profile to appear in search results.</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="searchVisibility" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- SECURITY -->
+                <section class="settings-card" id="security">
+                    <h2>Security</h2>
+                    <p class="settings-description">
+                        Manage your account security.
+                    </p>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Password</h3>
+                            <p>Change your account password.</p>
+                        </div>
+                        <a href="forgot-password.html" class="settings-action">
+                            Change Password
+                        </a>
+                    </div>
+
+                    <div class="setting-item">
+                        <div>
+                            <h3>Active Sessions</h3>
+                            <p>Manage devices where you are signed in.</p>
+                        </div>
+                        <button type="button" class="settings-action" id="manageSessions">
+                            Manage Sessions
+                        </button>
+                    </div>
+                </section>
+
+                <!-- DELETE ACCOUNT -->
+                <section class="settings-card danger-card" id="danger-zone">
+                    <h2>Delete Account</h2>
+                    <p class="settings-description">
+                        Permanently delete your Zenvora account and associated data.
+                    </p>
+
+                    <button type="button" class="delete-account-btn" id="deleteAccount">
+                        Delete My Account
+                    </button>
+                </section>
+
+                <div class="settings-save">
+                    <button type="button" id="saveSettings" class="btn-primary">
+                        Save Settings
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <nav class="mobile-bottom-nav">
+        <a href="index.html">Home</a>
+        <a href="search.html">Explore</a>
+        <a href="post.html">Post</a>
+        <a href="messages.html">Messages</a>
+        <a href="account.html">Profile</a>
+    </nav>
+
+</body>
+</html>
