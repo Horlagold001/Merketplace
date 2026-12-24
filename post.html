@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Publish services, projects and job opportunities on Zenvora Marketplace.">
+
+    <title>Create a Post | Zenvora Marketplace</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="post.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <nav class="navbar">
+
+            <a href="index.html" class="brand">
+                <span class="brand-mark">Z</span>
+                <span>ZENVORA</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="search.html">Search</a>
+                <a href="services.html">Services</a>
+                <a href="projects.html">Projects</a>
+                <a href="jobs.html">Jobs</a>
+                <a href="post.html" class="active">Post</a>
+                <a href="messages.html">Messages</a>
+                <a href="account.html">Account</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="login.html" class="btn btn-outline">Log in</a>
+                <a href="register.html" class="btn btn-primary">Join Zenvora</a>
+            </div>
+
+        </nav>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="post-page">
+
+        <section class="post-intro">
+
+            <span class="section-eyebrow">ZENVORA MARKETPLACE</span>
+
+            <h1>Create an opportunity.</h1>
+
+            <p>
+                Share what you offer or what you need.
+                Connect with people ready to make things happen.
+            </p>
+
+        </section>
+
+
+        <!-- POST FORM -->
+        <section class="post-content">
+
+            <div class="post-card">
+
+                <div class="post-heading">
+                    <h2>Create a New Post</h2>
+
+                    <p>
+                        Complete the information below to publish
+                        on Zenvora Marketplace.
+                    </p>
+                </div>
+
+
+                <form id="createPostForm" class="post-form">
+
+                    <!-- POST TYPE -->
+                    <div class="post-form-group">
+
+                        <label for="postType">What would you like to publish?</label>
+
+                        <select id="postType" name="postType" required>
+                            <option value="">Select post type</option>
+                            <option value="service">Offer a Service</option>
+                            <option value="project">Post a Project</option>
+                            <option value="job">Advertise a Job</option>
+                        </select>
+
+                    </div>
+
+
+                    <!-- TITLE -->
+                    <div class="post-form-group">
+
+                        <label for="postTitle">Title</label>
+
+                        <input
+                            type="text"
+                            id="postTitle"
+                            name="title"
+                            placeholder="Enter a clear and descriptive title"
+                            maxlength="120"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+                    <div class="post-form-group">
+
+                        <label for="postCategory">Category</label>
+
+                        <select id="postCategory" name="category" required>
+
+                            <option value="">Select a category</option>
+
+                            <option value="technology">
+                                Programming & Technology
+                            </option>
+
+                            <option value="design">
+                                Design & Creative
+                            </option>
+
+                            <option value="marketing">
+                                Digital Marketing
+                            </option>
+
+                            <option value="writing">
+                                Writing & Translation
+                            </option>
+
+                            <option value="business">
+                                Business & Administration
+                            </option>
+
+                            <option value="education">
+                                Education & Training
+                            </option>
+
+                            <option value="other">
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <div class="post-form-group">
+
+                        <label for="postDescription">Description</label>
+
+                        <textarea
+                            id="postDescription"
+                            name="description"
+                            rows="7"
+                            placeholder="Describe the service, project or job opportunity in detail..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+
+                    <!-- BUDGET OR PRICE -->
+                    <div class="post-form-row">
+
+                        <div class="post-form-group">
+
+                            <label for="postAmount">Amount / Budget</label>
+
+                            <input
+                                type="number"
+                                id="postAmount"
+                                name="amount"
+                                min="0"
+                                step="0.01"
+                                placeholder="Enter amount"
+                            >
+
+                        </div>
+
+
+                        <div class="post-form-group">
+
+                            <label for="postCurrency">Currency</label>
+
+                            <select id="postCurrency" name="currency">
+
+                                <option value="NGN">NGN - Nigerian Naira</option>
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="GBP">GBP - British Pound</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="CAD">CAD - Canadian Dollar</option>
+                                <option value="AUD">AUD - Australian Dollar</option>
+                                <option value="GHS">GHS - Ghanaian Cedi</option>
+                                <option value="KES">KES - Kenyan Shilling</option>
+                                <option value="ZAR">ZAR - South African Rand</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- LOCATION -->
+                    <div class="post-form-group">
+
+                        <label for="postLocation">Location</label>
+
+                        <input
+                            type="text"
+                            id="postLocation"
+                            name="location"
+                            placeholder="Enter city and country"
+                        >
+
+                    </div>
+
+
+                    <!-- WORK ARRANGEMENT -->
+                    <div class="post-form-group">
+
+                        <label for="workArrangement">Work Arrangement</label>
+
+                        <select id="workArrangement" name="workArrangement">
+
+                            <option value="">Select arrangement</option>
+                            <option value="remote">Remote</option>
+                            <option value="onsite">On-site</option>
+                            <option value="hybrid">Hybrid</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- IMAGE -->
+                    <div class="post-form-group">
+
+                        <label for="postImage">Upload Image (Optional)</label>
+
+                        <input
+                            type="file"
+                            id="postImage"
+                            name="image"
+                            accept="image/png,image/jpeg,image/webp"
+                        >
+
+                        <small>
+                            Upload an image that helps describe your post.
+                        </small>
+
+                    </div>
+
+
+                    <!-- SUBMIT -->
+                    <div class="post-form-actions">
+
+                        <button type="submit" class="post-submit">
+                            Publish Post
+                        </button>
+
+                        <p>
+                            Your post will be published after submission
+                            and any required review.
+                        </p>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- MOBILE NAVIGATION -->
+    <nav class="mobile-bottom-nav">
+
+        <a href="index.html">
+            <span>⌂</span>
+            <small>Home</small>
+        </a>
+
+        <a href="search.html">
+            <span>⌕</span>
+            <small>Explore</small>
+        </a>
+
+        <a href="post.html" class="active">
+            <span>＋</span>
+            <small>Post</small>
+        </a>
+
+        <a href="messages.html">
+            <span>✉</span>
+            <small>Messages</small>
+        </a>
+
+        <a href="account.html">
+            <span>◎</span>
+            <small>Profile</small>
+        </a>
+
+    </nav>
+
+</body>
+</html>
