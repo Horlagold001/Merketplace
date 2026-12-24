@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Profile | Zenvora</title>
+
+    <meta name="description" content="Update your Zenvora Marketplace profile.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="edit-profile.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <nav class="navbar">
+
+            <a href="index.html" class="brand">
+                <span class="brand-mark">Z</span>
+                <span class="brand-name">Zenvora</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="search.html">Search</a>
+                <a href="services.html">Services</a>
+                <a href="projects.html">Projects</a>
+                <a href="jobs.html">Jobs</a>
+                <a href="post.html">Post</a>
+                <a href="messages.html">Messages</a>
+                <a href="account.html" class="active">Account</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="login.html" class="btn-login">Log in</a>
+                <a href="register.html" class="btn-primary">Join Zenvora</a>
+            </div>
+
+        </nav>
+    </header>
+
+
+    <!-- EDIT PROFILE -->
+    <main class="edit-profile-page">
+
+        <div class="edit-profile-intro">
+            <a href="account.html" class="back-link">← Back to Account</a>
+
+            <span class="section-label">PERSONAL INFORMATION</span>
+
+            <h1>Edit Your Profile</h1>
+
+            <p>Keep your profile information accurate and up to date.</p>
+        </div>
+
+
+        <section class="edit-profile-card">
+
+            <form id="editProfileForm">
+
+                <!-- PROFILE PHOTO -->
+                <div class="profile-photo-section">
+
+                    <div class="profile-photo-preview" id="profilePhotoPreview">
+                        <span>U</span>
+                    </div>
+
+                    <div class="profile-photo-info">
+                        <h3>Profile Photo</h3>
+
+                        <p>
+                            Upload a clear photo so other members
+                            can recognise you.
+                        </p>
+
+                        <label for="profilePhoto" class="photo-upload-btn">
+                            Change Photo
+                        </label>
+
+                        <input
+                            type="file"
+                            id="profilePhoto"
+                            name="profilePhoto"
+                            accept="image/png,image/jpeg,image/webp"
+                            hidden
+                        >
+
+                        <small>PNG, JPG or WEBP. Maximum 2MB.</small>
+                    </div>
+
+                </div>
+
+
+                <div class="form-divider"></div>
+
+
+                <!-- BASIC INFORMATION -->
+                <div class="form-section-heading">
+                    <h2>Basic Information</h2>
+                    <p>Your name and public profile details.</p>
+                </div>
+
+
+                <div class="profile-form-group">
+                    <label for="displayName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="displayName"
+                        name="displayName"
+                        placeholder="Enter your full name"
+                        maxlength="60"
+                        required
+                    >
+                </div>
+
+
+                <div class="profile-form-group">
+                    <label for="username">Username</label>
+
+                    <div class="username-input">
+                        <span>@</span>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="yourusername"
+                            minlength="3"
+                            maxlength="30"
+                            required
+                        >
+                    </div>
+
+                    <small>Your username is part of your public identity.</small>
+                </div>
+
+
+                <div class="profile-form-group">
+                    <label for="bio">About You</label>
+
+                    <textarea
+                        id="bio"
+                        name="bio"
+                        rows="5"
+                        maxlength="500"
+                        placeholder="Tell other members about yourself, your skills or your business..."
+                    ></textarea>
+
+                    <small>Maximum 500 characters.</small>
+                </div>
+
+
+                <div class="form-divider"></div>
+
+
+                <!-- PROFESSIONAL INFORMATION -->
+                <div class="form-section-heading">
+                    <h2>Professional Information</h2>
+                    <p>Help people understand what you do.</p>
+                </div>
+
+
+                <div class="profile-form-group">
+                    <label for="location">Location</label>
+
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        placeholder="City, Country"
+                    >
+                </div>
+
+
+                <div class="profile-form-group">
+                    <label for="website">Website or Portfolio</label>
+
+                    <input
+                        type="url"
+                        id="website"
+                        name="website"
+                        placeholder="https://yourwebsite.com"
+                    >
+                </div>
+
+
+                <div class="profile-form-group">
+                    <label for="profession">Profession or Business</label>
+
+                    <input
+                        type="text"
+                        id="profession"
+                        name="profession"
+                        maxlength="100"
+                        placeholder="e.g. Web Developer, Graphic Designer"
+                    >
+                </div>
+
+
+                <div class="form-divider"></div>
+
+
+                <!-- PRIVACY -->
+                <div class="form-section-heading">
+                    <h2>Profile Visibility</h2>
+                    <p>Control whether other members can discover your profile.</p>
+                </div>
+
+
+                <div class="visibility-option">
+
+                    <div>
+                        <h3>Discoverable Profile</h3>
+
+                        <p>
+                            Allow other Zenvora members to find your
+                            profile through marketplace discovery.
+                        </p>
+                    </div>
+
+                    <label class="toggle-switch">
+                        <input
+                            type="checkbox"
+                            id="discoverable"
+                            name="discoverable"
+                            checked
+                        >
+                        <span class="toggle-slider"></span>
+                    </label>
+
+                </div>
+
+
+                <!-- FORM ACTIONS -->
+                <div class="profile-form-actions">
+
+                    <a href="account.html" class="cancel-btn">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="save-profile-btn">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- MOBILE NAVIGATION -->
+    <nav class="mobile-bottom-nav">
+
+        <a href="index.html">
+            <span>⌂</span>
+            <small>Home</small>
+        </a>
+
+        <a href="search.html">
+            <span>⌕</span>
+            <small>Explore</small>
+        </a>
+
+        <a href="post.html">
+            <span>＋</span>
+            <small>Post</small>
+        </a>
+
+        <a href="messages.html">
+            <span>✉</span>
+            <small>Messages</small>
+        </a>
+
+        <a href="account.html" class="active">
+            <span>♙</span>
+            <small>Profile</small>
+        </a>
+
+    </nav>
+
+</body>
+</html>
