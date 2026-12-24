@@ -1,0 +1,372 @@
+/* ==========================================
+   ZENVORA MARKETPLACE
+   SETTINGS PAGE
+========================================== */
+
+.settings-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 50px 24px 100px;
+}
+
+.settings-intro {
+    margin-bottom: 35px;
+}
+
+.back-link {
+    display: inline-block;
+    color: #3978D5;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.settings-intro h1 {
+    color: #142D4E;
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.settings-intro p {
+    color: #68778B;
+    font-size: 15px;
+}
+
+.settings-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+/* SIDEBAR */
+
+.settings-sidebar {
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: sticky;
+    top: 95px;
+}
+
+.settings-nav {
+    display: block;
+    padding: 14px 15px;
+    border-radius: 8px;
+    color: #526176;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.settings-nav:hover,
+.settings-nav.active {
+    background: #EEF4FC;
+    color: #3978D5;
+}
+
+.settings-nav.danger-link {
+    color: #D64545;
+}
+
+/* SETTINGS CONTENT */
+
+.settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.settings-card {
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 13px;
+    padding: 26px;
+    scroll-margin-top: 100px;
+}
+
+.settings-card h2 {
+    color: #142D4E;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.settings-description {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+/* SETTING ITEMS */
+
+.setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 19px 0;
+    border-top: 1px solid #EDF0F5;
+}
+
+.setting-item:last-child {
+    padding-bottom: 0;
+}
+
+.setting-item h3 {
+    color: #142D4E;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.setting-item p {
+    color: #8491A3;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.setting-item select {
+    width: 190px;
+    max-width: 45%;
+    padding: 11px 12px;
+    border: 1px solid #DCE3EC;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #142D4E;
+    font-size: 13px;
+    outline: none;
+}
+
+.setting-item select:focus {
+    border-color: #3978D5;
+}
+
+/* TOGGLE SWITCH */
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #CBD3DF;
+    border-radius: 30px;
+    transition: 0.25s ease;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: 0.25s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background: #3978D5;
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(20px);
+}
+
+/* ACTION BUTTONS */
+
+.settings-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 15px;
+    border: 1px solid #DCE3EC;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #3978D5;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.settings-action:hover {
+    background: #EEF4FC;
+    border-color: #3978D5;
+}
+
+/* DELETE ACCOUNT */
+
+.danger-card {
+    border-color: #F0DADA;
+}
+
+.danger-card h2 {
+    color: #C43E3E;
+}
+
+.delete-account-btn {
+    padding: 12px 18px;
+    background: #FFFFFF;
+    color: #D64545;
+    border: 1px solid #D64545;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.delete-account-btn:hover {
+    background: #D64545;
+    color: #FFFFFF;
+}
+
+/* SAVE SETTINGS */
+
+.settings-save {
+    display: flex;
+    justify-content: flex-end;
+    padding: 5px 0 20px;
+}
+
+.settings-save .btn-primary {
+    padding: 13px 25px;
+    background: #3978D5;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.settings-save .btn-primary:hover {
+    background: #2865BC;
+}
+
+/* HEADER BUTTONS */
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.nav-actions .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px;
+    background: #3978D5;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.nav-actions .btn-primary:hover {
+    background: #2865BC;
+    transform: translateY(-1px);
+}
+
+.nav-actions .btn-login {
+    color: #142D4E;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nav-actions .btn-login:hover {
+    color: #3978D5;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-sidebar {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .settings-nav {
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .settings-page {
+        padding: 30px 16px 100px;
+    }
+
+    .settings-intro h1 {
+        font-size: 27px;
+    }
+
+    .settings-card {
+        padding: 20px 16px;
+    }
+
+    .setting-item {
+        gap: 12px;
+    }
+
+    .setting-item h3 {
+        font-size: 13px;
+    }
+
+    .setting-item p {
+        font-size: 11px;
+    }
+
+    .setting-item select {
+        width: 130px;
+        font-size: 12px;
+    }
+
+    .settings-action {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .settings-save {
+        justify-content: stretch;
+    }
+
+    .settings-save .btn-primary {
+        width: 100%;
+    }
+}
