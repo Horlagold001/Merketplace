@@ -1,0 +1,218 @@
+/* ==========================================
+   ZENVORA MARKETPLACE
+   POST PAGE STYLES
+========================================== */
+
+.post-page {
+    min-height: 100vh;
+    padding-bottom: 100px;
+    background: #F4F7FB;
+}
+
+/* INTRO */
+
+.post-intro {
+    padding: 65px 20px 45px;
+    text-align: center;
+    background: #FFFFFF;
+}
+
+.post-intro h1 {
+    margin: 15px 0;
+    color: #142D4E;
+    font-family: var(--font-heading, sans-serif);
+    font-size: clamp(30px, 5vw, 42px);
+    font-weight: 800;
+}
+
+.post-intro p {
+    max-width: 580px;
+    margin: 0 auto;
+    color: #68778B;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* POST CONTENT */
+
+.post-content {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 45px 20px 65px;
+}
+
+.post-card {
+    padding: 38px;
+    border: 1px solid #E5EAF1;
+    border-radius: 16px;
+    background: #FFFFFF;
+    box-shadow: 0 10px 30px rgba(20, 45, 78, 0.05);
+}
+
+.post-heading {
+    margin-bottom: 30px;
+}
+
+.post-heading h2 {
+    margin: 0 0 9px;
+    color: #142D4E;
+    font-family: var(--font-heading, sans-serif);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.post-heading p {
+    margin: 0;
+    color: #68778B;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* FORM */
+
+.post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.post-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+}
+
+.post-form-group label {
+    color: #142D4E;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.post-form-group input,
+.post-form-group select,
+.post-form-group textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #DCE3ED;
+    border-radius: 9px;
+    outline: none;
+    background: #FFFFFF;
+    color: #142D4E;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.post-form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.post-form-group input:focus,
+.post-form-group select:focus,
+.post-form-group textarea:focus {
+    border-color: #3978D5;
+    box-shadow: 0 0 0 3px rgba(57, 120, 213, 0.10);
+}
+
+.post-form-group input[type="file"] {
+    padding: 10px;
+    background: #F8FAFD;
+}
+
+.post-form-group small {
+    color: #8190A3;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* TWO COLUMN ROW */
+
+.post-form-row {
+    display: flex;
+    gap: 18px;
+}
+
+.post-form-row .post-form-group {
+    flex: 1;
+}
+
+/* SUBMIT */
+
+.post-form-actions {
+    margin-top: 10px;
+}
+
+.post-submit {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 9px;
+    background: #3978D5;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.post-submit:hover {
+    background: #2865BD;
+}
+
+.post-submit:active {
+    transform: scale(0.98);
+}
+
+.post-form-actions p {
+    margin: 13px 0 0;
+    color: #8190A3;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .post-intro {
+        padding: 50px 18px 35px;
+    }
+
+    .post-intro h1 {
+        font-size: 30px;
+    }
+
+    .post-intro p {
+        font-size: 14px;
+    }
+
+    .post-content {
+        padding: 30px 15px 50px;
+    }
+
+    .post-card {
+        padding: 25px 18px;
+        border-radius: 13px;
+    }
+
+    .post-heading h2 {
+        font-size: 21px;
+    }
+
+    .post-form-row {
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .post-form {
+        gap: 19px;
+    }
+}
