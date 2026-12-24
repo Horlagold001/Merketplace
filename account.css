@@ -380,3 +380,41 @@
         padding: 17px;
     }
 }
+
+/* JOIN ZENVORA BUTTON IN HEADER */
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.nav-actions .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px;
+    background: #3978D5;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.nav-actions .btn-primary:hover {
+    background: #2865BC;
+    transform: translateY(-1px);
+}
+
+.nav-actions .btn-login {
+    color: #142D4E;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nav-actions .btn-login:hover {
+    color: #3978D5;
+}
