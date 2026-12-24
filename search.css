@@ -1,0 +1,222 @@
+/* ==========================================
+   ZENVORA MARKETPLACE
+   SEARCH PAGE STYLES
+========================================== */
+
+.search-page {
+    min-height: 100vh;
+    padding-bottom: 100px;
+    background: #F4F7FB;
+}
+
+/* SEARCH HERO */
+
+.search-hero {
+    padding: 85px 20px 75px;
+    text-align: center;
+    background: #FFFFFF;
+}
+
+.search-hero h1 {
+    margin: 15px 0;
+    color: #142D4E;
+    font-family: var(--font-heading, sans-serif);
+    font-size: clamp(30px, 5vw, 46px);
+    font-weight: 800;
+}
+
+.search-hero p {
+    max-width: 580px;
+    margin: 0 auto;
+    color: #68778B;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.search-page-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 720px;
+    margin: 35px auto 0;
+}
+
+.search-input-wrapper {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    padding: 0 16px;
+    border: 1px solid #DCE3ED;
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.search-icon {
+    margin-right: 12px;
+    color: #3978D5;
+    font-size: 25px;
+}
+
+.search-input-wrapper input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #142D4E;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.search-page-form .btn {
+    min-height: 56px;
+    padding: 0 28px;
+    border: none;
+    cursor: pointer;
+}
+
+/* SEARCH CATEGORIES */
+
+.search-categories {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 65px 25px;
+}
+
+.search-categories h2,
+.search-results-heading h2 {
+    margin: 0 0 25px;
+    color: #142D4E;
+    font-family: var(--font-heading, sans-serif);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.search-category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.search-category-card {
+    display: block;
+    padding: 28px 24px;
+    border: 1px solid #E5EAF1;
+    border-radius: 14px;
+    background: #FFFFFF;
+    text-decoration: none;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.search-category-card:hover {
+    transform: translateY(-4px);
+    border-color: #3978D5;
+}
+
+.category-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    background: #EDF4FF;
+    color: #3978D5;
+    font-size: 25px;
+}
+
+.search-category-card h3 {
+    margin: 0 0 9px;
+    color: #142D4E;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.search-category-card p {
+    margin: 0;
+    color: #68778B;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* SEARCH RESULTS */
+
+.search-results {
+    max-width: 1150px;
+    min-height: 180px;
+    margin: 0 auto;
+    padding: 10px 25px 60px;
+}
+
+.search-results-heading h2 {
+    margin-bottom: 8px;
+}
+
+.search-results-heading p {
+    margin: 0;
+    color: #68778B;
+    font-size: 14px;
+}
+
+#searchResultsList {
+    margin-top: 25px;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .search-hero {
+        padding: 65px 18px 55px;
+    }
+
+    .search-hero h1 {
+        font-size: 32px;
+    }
+
+    .search-hero p {
+        font-size: 14px;
+    }
+
+    .search-page-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .search-input-wrapper {
+        flex: none;
+        width: 100%;
+        height: 52px;
+    }
+
+    .search-page-form .btn {
+        width: 100%;
+        min-height: 50px;
+    }
+
+    .search-categories {
+        padding: 45px 18px;
+    }
+
+    .search-categories h2,
+    .search-results-heading h2 {
+        font-size: 21px;
+    }
+
+    .search-category-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .search-category-card {
+        padding: 22px;
+    }
+
+    .search-results {
+        padding: 0 18px 50px;
+    }
+}
