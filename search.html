@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Search services, projects, jobs and opportunities on Zenvora Marketplace.">
+
+    <title>Search | Zenvora Marketplace</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="search.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <nav class="navbar">
+
+            <a href="index.html" class="brand">
+                <span class="brand-mark">Z</span>
+                <span>ZENVORA</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="search.html" class="active">Search</a>
+                <a href="post.html">Post</a>
+                <a href="account.html">Account</a>
+                <a href="messages.html">Messages</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="login.html" class="btn btn-outline">Log in</a>
+                <a href="register.html" class="btn btn-primary">Join Zenvora</a>
+            </div>
+
+        </nav>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="search-page">
+
+        <section class="search-hero">
+
+            <span class="section-eyebrow">ZENVORA MARKETPLACE</span>
+
+            <h1>Find what you're looking for.</h1>
+
+            <p>
+                Discover services, talented professionals,
+                projects and job opportunities.
+            </p>
+
+            <form id="searchPageForm" class="search-page-form">
+
+                <div class="search-input-wrapper">
+
+                    <span class="search-icon">⌕</span>
+
+                    <input
+                        type="search"
+                        id="searchPageInput"
+                        name="search"
+                        placeholder="Search services, skills, projects or jobs..."
+                        aria-label="Search marketplace"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Search
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- SEARCH CATEGORIES -->
+        <section class="search-categories">
+
+            <h2>Browse categories</h2>
+
+            <div class="search-category-grid">
+
+                <a href="services.html" class="search-category-card">
+                    <span class="category-icon">◈</span>
+                    <h3>Services</h3>
+                    <p>Find professionals offering services.</p>
+                </a>
+
+                <a href="projects.html" class="search-category-card">
+                    <span class="category-icon">▤</span>
+                    <h3>Projects</h3>
+                    <p>Discover projects and client opportunities.</p>
+                </a>
+
+                <a href="jobs.html" class="search-category-card">
+                    <span class="category-icon">◷</span>
+                    <h3>Jobs</h3>
+                    <p>Explore available job opportunities.</p>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH RESULTS -->
+        <section class="search-results">
+
+            <div class="search-results-heading">
+                <h2>Search results</h2>
+                <p id="searchResultsMessage">
+                    Enter a search term to discover opportunities.
+                </p>
+            </div>
+
+            <div id="searchResultsList">
+
+                <!-- Real marketplace results will appear here. -->
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="mobile-bottom-nav">
+
+        <a href="index.html">
+            <span>⌂</span>
+            <small>Home</small>
+        </a>
+
+        <a href="search.html" class="active">
+            <span>⌕</span>
+            <small>Explore</small>
+        </a>
+
+        <a href="post.html">
+            <span>＋</span>
+            <small>Post</small>
+        </a>
+
+        <a href="messages.html">
+            <span>✉</span>
+            <small>Messages</small>
+        </a>
+
+        <a href="account.html">
+            <span>◎</span>
+            <small>Profile</small>
+        </a>
+
+    </nav>
+
+</body>
+</html>
