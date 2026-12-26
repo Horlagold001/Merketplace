@@ -105,14 +105,14 @@ button {
   justify-content: center;
   flex: 1;
   min-width: 0;
-  gap: 12px;
+  gap: 10px;
 }
 
 .nav-links a {
   position: relative;
   color: #526176;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
   transition: color 0.2s;
