@@ -91,30 +91,33 @@ button {
   backdrop-filter: blur(15px);
 }
 
-
 .navbar {
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 25px;
+  gap: 14px;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 25px;
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
 }
 
 .nav-links a {
   position: relative;
   color: #526176;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: color 0.2s;
 }
+
 
 .nav-links a:hover {
   color: var(--blue);
@@ -178,7 +181,7 @@ button {
 /* ==========================================
    BUTTONS
 ========================================== */
-
+ 
 .btn {
   min-height: 44px;
   padding: 11px 19px;
