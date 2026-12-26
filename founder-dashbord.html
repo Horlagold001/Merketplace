@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zenvora Founder and CEO Dashboard">
+    <title>Founder Dashboard | Zenvora</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="founder-dashboard.css">
+</head>
+
+<body class="founder-body">
+
+<div class="founder-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="founder-sidebar" id="founderSidebar">
+
+        <a href="index.html" class="founder-brand">
+            <span class="founder-brand-mark">Z</span>
+            <span>
+                <strong>ZENVORA</strong>
+                <small>Founder Console</small>
+            </span>
+        </a>
+
+        <div class="founder-profile">
+            <div class="founder-avatar">F</div>
+            <div>
+                <strong>Founder Account</strong>
+                <small>Founder & CEO</small>
+            </div>
+        </div>
+
+        <nav class="founder-navigation">
+
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="#overview" class="founder-nav-link active">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="#analytics" class="founder-nav-link">
+                <span>▥</span> Analytics
+            </a>
+
+            <a href="#users" class="founder-nav-link">
+                <span>♙</span> User Management
+            </a>
+
+            <a href="#countries" class="founder-nav-link">
+                <span>◎</span> Global Users
+            </a>
+
+            <a href="#revenue" class="founder-nav-link">
+                <span>₦</span> Revenue Analysis
+            </a>
+
+            <a href="#payments" class="founder-nav-link">
+                <span>▣</span> Payments
+            </a>
+
+            <p class="nav-heading">PLATFORM</p>
+
+            <a href="#marketplace" class="founder-nav-link">
+                <span>◇</span> Marketplace
+            </a>
+
+            <a href="#activity" class="founder-nav-link">
+                <span>◷</span> Recent Activity
+            </a>
+
+            <a href="#reports" class="founder-nav-link">
+                <span>▤</span> Reports
+            </a>
+
+            <a href="#system" class="founder-nav-link">
+                <span>⚙</span> System Health
+            </a>
+
+        </nav>
+
+        <div class="founder-sidebar-bottom">
+            <a href="index.html">← Back to Marketplace</a>
+            <button type="button" id="founderLogout">Log Out</button>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="founder-main">
+
+        <!-- TOP BAR -->
+        <header class="founder-topbar">
+
+            <div class="founder-topbar-left">
+                <button id="sidebarToggle" class="sidebar-toggle"
+                    type="button" aria-label="Toggle navigation">
+                    ☰
+                </button>
+
+                <div>
+                    <p>Founder Console</p>
+                    <h1>Executive Overview</h1>
+                </div>
+            </div>
+
+            <div class="founder-topbar-right">
+
+                <select id="dashboardPeriod" aria-label="Dashboard date range">
+                    <option value="today">Today</option>
+                    <option value="7days">Last 7 days</option>
+                    <option value="30days" selected>Last 30 days</option>
+                    <option value="12months">Last 12 months</option>
+                    <option value="all">All time</option>
+                </select>
+
+                <button type="button" class="founder-notification"
+                    aria-label="Notifications">
+                    ♧
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- OVERVIEW -->
+        <section class="founder-section" id="overview">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Platform Overview</h2>
+                    <p>Monitor the overall performance of Zenvora.</p>
+                </div>
+                <span class="data-status">Awaiting live data</span>
+            </div>
+
+            <div class="founder-stats-grid">
+
+                <article class="founder-stat-card">
+                    <span class="stat-icon">♙</span>
+                    <p>Total Users</p>
+                    <h3 id="totalUsers">—</h3>
+                    <small>All registered accounts</small>
+                </article>
+
+                <article class="founder-stat-card">
+                    <span class="stat-icon">◉</span>
+                    <p>Website Visits</p>
+                    <h3 id="totalVisits">—</h3>
+                    <small>Total recorded visits</small>
+                </article>
+
+                <article class="founder-stat-card">
+                    <span class="stat-icon">₦</span>
+                    <p>Total Revenue</p>
+                    <h3 id="totalRevenue">—</h3>
+                    <small>Verified revenue</small>
+                </article>
+
+                <article class="founder-stat-card">
+                    <span class="stat-icon">✓</span>
+                    <p>Completed Payments</p>
+                    <h3 id="completedPayments">—</h3>
+                    <small>Successful transactions</small>
+                </article>
+
+                <article class="founder-stat-card">
+                    <span class="stat-icon">♧</span>
+                    <p>Active Subscriptions</p>
+                    <h3 id="activeSubscriptions">—</h3>
+                    <small>Currently active paid plans</small>
+                </article>
+
+                <article class="founder-stat-card">
+                    <span class="stat-icon">◷</span>
+                    <p>Active Users</p>
+                    <h3 id="activeUsers">—</h3>
+                    <small>Users active in selected period</small>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section class="founder-section" id="analytics">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Website Analytics</h2>
+                    <p>Understand visitor behaviour and platform traffic.</p>
+                </div>
+            </div>
+
+            <div class="founder-panel-grid">
+
+                <article class="founder-panel large-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Website Traffic</h3>
+                            <p>Visits and unique visitors over time</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-placeholder" id="trafficChart">
+                        <span>Traffic chart will appear when analytics are connected.</span>
+                    </div>
+                </article>
+
+                <article class="founder-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Traffic Sources</h3>
+                            <p>Where visitors come from</p>
+                        </div>
+                    </div>
+
+                    <div class="empty-analytics">
+                        Analytics data will appear here.
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- REVENUE -->
+        <section class="founder-section" id="revenue">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Revenue Analysis</h2>
+                    <p>Track Zenvora's financial performance.</p>
+                </div>
+            </div>
+
+            <div class="founder-stats-grid revenue-stats">
+
+                <article class="founder-stat-card">
+                    <p>Total Revenue</p>
+                    <h3 id="revenueTotal">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>This Month</p>
+                    <h3 id="monthlyRevenue">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Pending Payments</p>
+                    <h3 id="pendingRevenue">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Refunded Amount</p>
+                    <h3 id="refundedRevenue">—</h3>
+                </article>
+
+            </div>
+
+            <article class="founder-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Revenue Growth</h3>
+                        <p>Daily, monthly and yearly revenue trends</p>
+                    </div>
+                </div>
+
+                <div class="chart-placeholder" id="revenueChart">
+                    <span>Revenue chart will appear when payment data is connected.</span>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- PAYMENTS -->
+        <section class="founder-section" id="payments">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Payment Monitoring</h2>
+                    <p>Monitor transactions and subscription payments.</p>
+                </div>
+            </div>
+
+            <div class="founder-stats-grid">
+
+                <article class="founder-stat-card">
+                    <p>Successful</p>
+                    <h3 id="successfulTransactions">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Pending</p>
+                    <h3 id="pendingTransactions">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Failed</p>
+                    <h3 id="failedTransactions">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Refunded</p>
+                    <h3 id="refundedTransactions">—</h3>
+                </article>
+
+            </div>
+
+            <article class="founder-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Transactions</h3>
+                        <p>Latest recorded payment activity</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>Payment Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTable">
+                            <tr>
+                                <td colspan="5">No payment data available yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- USERS -->
+        <section class="founder-section" id="users">
+
+            <div class="section-heading">
+                <div>
+                    <h2>User Growth</h2>
+                    <p>Understand registration and account activity.</p>
+                </div>
+            </div>
+
+            <div class="founder-stats-grid">
+
+                <article class="founder-stat-card">
+                    <p>New Registrations</p>
+                    <h3 id="newUsers">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Buyer Accounts</p>
+                    <h3 id="buyerUsers">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Seller Accounts</p>
+                    <h3 id="sellerUsers">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Suspended Accounts</p>
+                    <h3 id="suspendedUsers">—</h3>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- GLOBAL USERS -->
+        <section class="founder-section" id="countries">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Global User Distribution</h2>
+                    <p>See which countries Zenvora users register from.</p>
+                </div>
+            </div>
+
+            <div class="founder-panel-grid">
+
+                <article class="founder-panel large-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>User Registrations by Country</h3>
+                            <p>Country distribution of registered users</p>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Country</th>
+                                    <th>Total Users</th>
+                                    <th>Buyers</th>
+                                    <th>Sellers</th>
+                                </tr>
+                            </thead>
+                            <tbody id="countryUsersTable">
+                                <tr>
+                                    <td colspan="4">Country statistics will appear when user data is connected.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="founder-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Global Summary</h3>
+                            <p>International platform growth</p>
+                        </div>
+                    </div>
+
+                    <div class="country-summary">
+                        <p>Countries represented</p>
+                        <h3 id="totalCountries">—</h3>
+                    </div>
+
+                    <div class="country-summary">
+                        <p>Top registration country</p>
+                        <h3 id="topCountry">—</h3>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- MARKETPLACE -->
+        <section class="founder-section" id="marketplace">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Marketplace Performance</h2>
+                    <p>Monitor activities across the marketplace.</p>
+                </div>
+            </div>
+
+            <div class="founder-stats-grid">
+
+                <article class="founder-stat-card">
+                    <p>Total Services</p>
+                    <h3 id="totalServices">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Total Projects</p>
+                    <h3 id="totalProjects">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Total Jobs</p>
+                    <h3 id="totalJobs">—</h3>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Total Messages</p>
+                    <h3 id="totalMessages">—</h3>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ACTIVITY -->
+        <section class="founder-section" id="activity">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Platform Activity</h2>
+                    <p>Stay informed about important platform events.</p>
+                </div>
+            </div>
+
+            <article class="founder-panel">
+                <div id="recentFounderActivity" class="activity-list">
+                    <p>No activity data available yet.</p>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- REPORTS -->
+        <section class="founder-section" id="reports">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Reports & Exports</h2>
+                    <p>Access business performance reports.</p>
+                </div>
+            </div>
+
+            <article class="founder-panel">
+                <div class="report-options">
+                    <p>Reports will become available after analytics and payment data are connected.</p>
+                    <button type="button" id="exportReport" disabled>
+                        Export Report
+                    </button>
+                </div>
+            </article>
+
+        </section>
+
+
+        <!-- SYSTEM HEALTH -->
+        <section class="founder-section" id="system">
+
+            <div class="section-heading">
+                <div>
+                    <h2>System Health</h2>
+                    <p>Monitor the technical condition of Zenvora.</p>
+                </div>
+            </div>
+
+            <div class="founder-stats-grid">
+
+                <article class="founder-stat-card">
+                    <p>Database</p>
+                    <h3 id="databaseStatus">—</h3>
+                    <small>Connection status</small>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Authentication</p>
+                    <h3 id="authStatus">—</h3>
+                    <small>Account security service</small>
+                </article>
+
+                <article class="founder-stat-card">
+                    <p>Website</p>
+                    <h3 id="websiteStatus">—</h3>
+                    <small>Availability status</small>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <footer class="founder-footer">
+            <p>© Zenvora Tech Hub. Founder Console.</p>
+            <p>Building the Future Through Technology.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="founder-dashboard.js"></script>
+
+</body>
+</html>
