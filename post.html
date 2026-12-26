@@ -170,9 +170,9 @@
                     <!-- BUDGET OR PRICE -->
                     <div class="post-form-row">
 
-                        <div class="post-form-group">
+                       <div class="post-form-group" id="amountGroup">
 
-                            <label for="postAmount">Amount / Budget</label>
+    <label for="postAmount" id="amountLabel">Amount / Budget</label>
 
                             <input
                                 type="number"
@@ -203,6 +203,53 @@
                                 <option value="ZAR">ZAR - South African Rand</option>
 
                             </select>
+
+                            <!-- SERVICE DELIVERY TIME -->
+<div class="post-form-group" id="deliveryTimeGroup" hidden>
+
+    <label for="deliveryTime">Delivery Time</label>
+
+    <select id="deliveryT
+        
+        ime" name="deliveryTime">
+        <option value="">Select delivery time</option>
+        <option value="1-3-days">1–3 days</option>
+        <option value="1-week">Within one week</option>
+        <option value="2-weeks">Within two weeks</option>
+        <option value="1-month">Within one month</option>
+        <option value="flexible">Flexible</option>
+    </select>
+
+</div><!-- PROJECT DEADLINE -->
+<div class="post-form-group" id="projectDeadlineGroup" hidden>
+
+    <label for="projectDeadline">Project Deadline</label>
+
+    <input
+        type="date"
+        id="projectDeadline"
+        name="projectDeadline"
+    >
+
+</div>
+
+                            
+<!-- EMPLOYMENT TYPE -->
+<div class="post-form-group" id="employmentTypeGroup" hidden>
+
+    <label for="employmentType">Employment Type</label>
+
+    <select id="employmentType" name="employmentType">
+        <option value="">Select employment type</option>
+        <option value="full-time">Full-time</option>
+        <option value="part-time">Part-time</option>
+        <option value="contract">Contract</option>
+        <option value="temporary">Temporary</option>
+        <option value="internship">Internship</option>
+    </select>
+
+</div>
+                            
 
                         </div>
 
