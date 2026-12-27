@@ -1,3 +1,4 @@
+
 "use strict";
 
 /* ==========================================
@@ -6,31 +7,35 @@
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("Zenvora Marketplace is ready.");
+    console.log("Zenvora Marketplace is ready.");
 
-  initializeMarketplace();
+    initializeMarketplace();
 });
 
 function initializeMarketplace() {
-  initializeSearch();
+    initializeSearch();
 }
 
 function initializeSearch() {
-  const searchForm = document.getElementById("marketplaceSearch");
+    const searchForm = document.getElementById("marketplaceSearch");
 
-  if (!searchForm) return;
+    if (!searchForm) return;
 
-  searchForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+    searchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
 
-    const searchInput = document.getElementById("searchInput");
-    const searchTerm = searchInput.value.trim();
+        const searchInput = document.getElementById("searchInput");
 
-    if (!searchTerm) {
-      searchInput.focus();
-      return;
-    }
+        if (!searchInput) return;
 
-    console.log("Marketplace search:", searchTerm);
-  });
+        const searchTerm = searchInput.value.trim();
+
+        if (!searchTerm) {
+            searchInput.focus();
+            return;
+        }
+
+        window.location.href =
+            "search.html?q=" + encodeURIComponent(searchTerm);
+    });
 }
