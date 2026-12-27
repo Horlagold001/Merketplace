@@ -1,12 +1,6 @@
 
 "use strict";
 
-/* ==========================================
-   ZENVORA MARKETPLACE
-   ACCOUNT DASHBOARD
-   FRONTEND VERSION
-========================================== */
-
 document.addEventListener("DOMContentLoaded", () => {
     initializeAccountPage();
 });
@@ -26,7 +20,11 @@ function getSavedProfile() {
     try {
         const savedProfile = localStorage.getItem("zenvoraProfile");
 
-        return savedProfile ? JSON.parse(savedProfile) : null;
+        if (!savedProfile) {
+            return null;
+        }
+
+        return JSON.parse(savedProfile);
     } catch (error) {
         console.error("Unable to load profile:", error);
         return null;
@@ -42,62 +40,76 @@ function displayProfile(profile) {
     const roleElement = document.getElementById("accountRole");
 
     if (!profile || typeof profile !== "object") {
-        nameElement.textContent = "Your Name";
-        usernameElement.textContent = "@username";
-        initialElement.textContent = "U";
-        roleElement.textContent = "Account";
+        if (nameElement) nameElement.textContent = "Your Name";
+        if (usernameElement) usernameElement.textContent = "@username";
+        if (initialElement) initialElement.textContent = "U";
+        if (roleElement) roleElement.textContent = "Account";
+
+        setText("profileCountry", "Country not added");
         return;
     }
 
     const name = profile.fullName || profile.displayName || "Your Name";
     const username = profile.username || "username";
 
-    nameElement.textContent = name;
-    usernameElement.textContent = `@${username.replace(/^@/, "")}`;
-    initialElement.textContent = name.trim().charAt(0).toUpperCase() || "U";
-    roleElement.textContent = formatRole(profile.accountType || profile.role);
+    if (nameElement) {
+        nameElement.textContent = name;
+    }
+
+    if (usernameElement) {
+        usernameElement.textContent = `@${username.replace(/^@/, "")}`;
+    }
+
+    if (initialElement) {
+        initialElement.textContent =
+            name.trim().charAt(0).toUpperCase() || "U";
+    }
+
+    if (roleElement) {
+        roleElement.textContent =
+            formatRole(profile.accountType || profile.role);
+    }
+
+    setText("profileCountry", profile.country || "Country not added");
 }
 
 /* FORMAT ACCOUNT ROLE */
 
 function formatRole(role) {
-    if (!role) return "Account";
-
-    return String(role)
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, letter => letter.toUpperCase());
-}
-
-/* GET TEMPORARY POSTS */
-
-function getSavedPosts() {
-    try {
-        const savedPosts = localStorage.getItem("zenvoraPosts");
-        const posts = savedPosts ? JSON.parse(savedPosts) : [];
-
-        return Array.isArray(posts) ? posts : [];
-    } catch (error) {
-        console.error("Unable to load posts:", error);
-        return [];
+    if (!role) {
+        return "Account";
     }
-}
 
-/* GET USER'S OWN POSTS ONLY */
+    const formattedRole = String(role).toLowerCase();
 
-function getMyPosts(profile) {
-    if (!profile || !profile.id) return [];
+    if (formattedRole === "buyer") {
+        return "Buyer Account";
+    }
 
-    return getSavedPosts().filter(post => {
-        const ownerId = post.userId || post.ownerId || post.authorId;
+    if (formattedRole === "seller") {
+        return "Seller Account";
+    }
 
-        return ownerId && String(ownerId) === String(profile.id);
-    });
+    return "Account";
 }
 
 /* DISPLAY ACCOUNT STATISTICS */
 
 function displayAccountStatistics(profile) {
-    const myPosts = getMyPosts(profile);
+    const posts = getSavedPosts();
+
+    const userId = profile && profile.id ? String(profile.id) : "";
+
+    const myPosts = posts.filter(post => {
+        if (!userId) return false;
+
+        const ownerId =
+            post.userId ||
+            post.ownerId ||
+            post.authorId;
+
+        return ownerId && String(ownerId) === userId;
+    });
 
     const services = myPosts.filter(post => post.type === "service");
     const projects = myPosts.filter(post => post.type === "project");
@@ -107,30 +119,42 @@ function displayAccountStatistics(profile) {
     setText("myProjectsCount", projects.length);
     setText("myJobsCount", jobs.length);
 
-    displayUnreadMessagesCount();
+    const conversations = getSavedConversations();
+
+    const unreadMessages = conversations.reduce((total, conversation) => {
+        return total + (Number(conversation.unreadCount) || 0);
+    }, 0);
+
+    setText("unreadMessagesCount", unreadMessages);
 }
 
-/* DISPLAY UNREAD MESSAGE COUNT */
+/* GET SAVED POSTS */
 
-function displayUnreadMessagesCount() {
+function getSavedPosts() {
     try {
-        const saved = localStorage.getItem("zenvoraConversations");
-        const conversations = saved ? JSON.parse(saved) : [];
+        const posts = JSON.parse(
+            localStorage.getItem("zenvoraPosts") || "[]"
+        );
 
-        if (!Array.isArray(conversations)) {
-            setText("unreadMessagesCount", 0);
-            return;
-        }
-
-        const unread = conversations.reduce((total, conversation) => {
-            return total + (Number(conversation.unreadCount) || 0);
-        }, 0);
-
-        setText("unreadMessagesCount", unread);
-
+        return Array.isArray(posts) ? posts : [];
     } catch (error) {
-        console.error("Unable to count unread messages:", error);
-        setText("unreadMessagesCount", 0);
+        console.error("Unable to load posts:", error);
+        return [];
+    }
+}
+
+/* GET SAVED CONVERSATIONS */
+
+function getSavedConversations() {
+    try {
+        const conversations = JSON.parse(
+            localStorage.getItem("zenvoraConversations") || "[]"
+        );
+
+        return Array.isArray(conversations) ? conversations : [];
+    } catch (error) {
+        console.error("Unable to load conversations:", error);
+        return [];
     }
 }
 
@@ -143,54 +167,61 @@ function displayRecentActivity(profile) {
 
     activityList.innerHTML = "";
 
-    const myPosts = getMyPosts(profile);
+    const userId = profile && profile.id ? String(profile.id) : "";
 
-    if (myPosts.length === 0) {
-        const emptyMessage = document.createElement("p");
-
-        emptyMessage.className = "activity-empty";
-        emptyMessage.textContent = profile
-            ? "You have no recent activity yet."
-            : "Your account activity will appear here after account setup.";
-
-        activityList.appendChild(emptyMessage);
+    if (!userId) {
+        showEmptyActivity(activityList);
         return;
     }
 
-    const sortedPosts = [...myPosts].sort((a, b) => {
-        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-    });
+    const myPosts = getSavedPosts()
+        .filter(post => {
+            const ownerId =
+                post.userId ||
+                post.ownerId ||
+                post.authorId;
 
-    sortedPosts.slice(0, 5).forEach(post => {
-        const item = document.createElement("div");
-        item.className = "activity-item";
+            return ownerId && String(ownerId) === userId;
+        })
+        .sort((a, b) => {
+            return new Date(b.createdAt || 0) -
+                   new Date(a.createdAt || 0);
+        })
+        .slice(0, 5);
 
-        const title = document.createElement("strong");
-        title.textContent = post.title || "Untitled post";
+    if (myPosts.length === 0) {
+        showEmptyActivity(activityList);
+        return;
+    }
 
-        const description = document.createElement("p");
-        description.textContent =
-            `You created a ${post.type || "marketplace"} post.`;
+    myPosts.forEach(post => {
+        const activityItem = document.createElement("div");
+        activityItem.className = "activity-item";
 
-        const date = document.createElement("small");
+        const postType = capitalize(post.type || "post");
+        const postTitle = post.title || "Untitled post";
 
-        date.textContent = post.createdAt
-            ? new Date(post.createdAt).toLocaleDateString()
-            : "";
+        activityItem.innerHTML = `
+            <div class="activity-icon">✓</div>
+            <div class="activity-details">
+                <h4>${escapeHTML(postType)} created</h4>
+                <p>${escapeHTML(postTitle)}</p>
+                <span>${formatDate(post.createdAt)}</span>
+            </div>
+        `;
 
-        item.append(title, description, date);
-        activityList.appendChild(item);
+        activityList.appendChild(activityItem);
     });
 }
 
-/* SAFE TEXT UPDATE */
+/* EMPTY ACTIVITY MESSAGE */
 
-function setText(elementId, value) {
-    const element = document.getElementById(elementId);
-
-    if (element) {
-        element.textContent = String(value);
-    }
+function showEmptyActivity(container) {
+    container.innerHTML = `
+        <div class="empty-activity">
+            <p>No recent activity to display.</p>
+        </div>
+    `;
 }
 
 /* LOGOUT */
@@ -202,8 +233,54 @@ function initializeLogout() {
 
     logoutButton.addEventListener("click", () => {
         alert(
-            "Account authentication is not connected yet. " +
-            "The logout feature will be activated during Supabase integration."
+            "Authentication is not connected yet. " +
+            "Real account logout will be enabled after backend integration."
         );
+    });
+}
+
+/* HELPER FUNCTIONS */
+
+function setText(elementId, value) {
+    const element = document.getElementById(elementId);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function capitalize(value) {
+    const text = String(value);
+
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function formatDate(dateValue) {
+    if (!dateValue) return "Date unavailable";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Date unavailable";
+    }
+
+    return date.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return entities[character];
     });
 }
