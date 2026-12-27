@@ -12,24 +12,34 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 let selectedProfilePhoto = null;
+let removeProfilePhoto = false;
+
+/* INITIALIZE */
 
 function initializeEditProfile() {
     loadProfileInformation();
 
     const form = document.getElementById("editProfileForm");
     const photoInput = document.getElementById("profilePhoto");
-
-    form.addEventListener("submit", saveProfile);
-
-    photoInput.addEventListener("change", handleProfilePhoto);
-
     const usernameInput = document.getElementById("username");
 
-    usernameInput.addEventListener("input", () => {
-        usernameInput.value = usernameInput.value
-            .toLowerCase()
-            .replace(/[^a-z0-9_]/g, "");
-    });
+    if (form) {
+        form.addEventListener("submit", saveProfile);
+    }
+
+    if (photoInput) {
+        photoInput.addEventListener("change", handleProfilePhoto);
+    }
+
+    if (usernameInput) {
+        usernameInput.addEventListener("input", () => {
+            usernameInput.value = usernameInput.value
+                .toLowerCase()
+                .replace(/[^a-z0-9_]/g, "");
+        });
+    }
+
+    initializePhotoRemoval();
 }
 
 /* LOAD SAVED PROFILE */
@@ -46,8 +56,11 @@ function loadProfileInformation() {
     setField("website", profile.website);
     setField("profession", profile.profession);
 
-    document.getElementById("discoverable").checked =
-        profile.discoverable !== false;
+    const discoverable = document.getElementById("discoverable");
+
+    if (discoverable) {
+        discoverable.checked = profile.discoverable !== false;
+    }
 
     if (profile.photoDataUrl) {
         displayProfilePhoto(profile.photoDataUrl);
@@ -60,7 +73,9 @@ function getProfile() {
     try {
         const saved = localStorage.getItem("zenvoraProfile");
 
-        return saved ? JSON.parse(saved) : null;
+        if (!saved) return null;
+
+        return JSON.parse(saved);
     } catch (error) {
         console.error("Unable to load profile:", error);
         return null;
@@ -121,6 +136,11 @@ function handleProfilePhoto(event) {
 
             const context = canvas.getContext("2d");
 
+            if (!context) {
+                alert("Unable to process this image.");
+                return;
+            }
+
             context.drawImage(
                 image,
                 0,
@@ -133,6 +153,8 @@ function handleProfilePhoto(event) {
                 "image/jpeg",
                 0.75
             );
+
+            removeProfilePhoto = false;
 
             displayProfilePhoto(selectedProfilePhoto);
         };
@@ -156,6 +178,8 @@ function handleProfilePhoto(event) {
 function displayProfilePhoto(photo) {
     const preview = document.getElementById("profilePhotoPreview");
 
+    if (!preview) return;
+
     preview.innerHTML = "";
 
     const image = document.createElement("img");
@@ -171,19 +195,44 @@ function displayProfilePhoto(photo) {
     preview.appendChild(image);
 }
 
+/* REMOVE PROFILE PHOTO */
+
+function initializePhotoRemoval() {
+    const removeButton = document.getElementById("removeProfilePhoto");
+
+    if (!removeButton) return;
+
+    removeButton.addEventListener("click", () => {
+        selectedProfilePhoto = null;
+        removeProfilePhoto = true;
+
+        const preview = document.getElementById("profilePhotoPreview");
+
+        if (preview) {
+            preview.innerHTML = "<span>U</span>";
+        }
+
+        const photoInput = document.getElementById("profilePhoto");
+
+        if (photoInput) {
+            photoInput.value = "";
+        }
+    });
+}
+
 /* SAVE PROFILE */
 
 function saveProfile(event) {
     event.preventDefault();
 
     const displayName = document
-        .getElementById("displayName").value.trim();
+        .getElementById("displayName")?.value.trim() || "";
 
     const username = document
-        .getElementById("username").value.trim().toLowerCase();
+        .getElementById("username")?.value.trim().toLowerCase() || "";
 
     const bio = document
-        .getElementById("bio").value.trim();
+        .getElementById("bio")?.value.trim() || "";
 
     if (displayName.length < 2) {
         alert("Please enter your full name.");
@@ -207,19 +256,20 @@ function saveProfile(event) {
         bio: bio,
 
         location: document
-            .getElementById("location").value.trim(),
+            .getElementById("location")?.value.trim() || "",
 
         website: document
-            .getElementById("website").value.trim(),
+            .getElementById("website")?.value.trim() || "",
 
         profession: document
-            .getElementById("profession").value.trim(),
+            .getElementById("profession")?.value.trim() || "",
 
         discoverable: document
-            .getElementById("discoverable").checked,
+            .getElementById("discoverable")?.checked ?? true,
 
-        photoDataUrl: selectedProfilePhoto ||
-            previousProfile.photoDataUrl || null,
+        photoDataUrl: removeProfilePhoto
+            ? null
+            : selectedProfilePhoto || previousProfile.photoDataUrl || null,
 
         updatedAt: new Date().toISOString()
     };
