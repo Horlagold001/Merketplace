@@ -31,6 +31,7 @@ function initializeSearchPage() {
         }
     }
 
+   
     function searchMarketplace(searchTerm) {
         const posts = getMarketplacePosts();
         const term = searchTerm.toLowerCase();
