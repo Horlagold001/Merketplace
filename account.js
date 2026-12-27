@@ -1,37 +1,69 @@
 
 "use strict";
 
+/* ==========================================
+   ZENVORA MARKETPLACE
+   ACCOUNT DASHBOARD
+   SUPABASE VERSION
+========================================== */
+
 document.addEventListener("DOMContentLoaded", () => {
     initializeAccountPage();
 });
 
-function initializeAccountPage() {
-    const profile = getSavedProfile();
-
-    displayProfile(profile);
-    displayAccountStatistics(profile);
-    displayRecentActivity(profile);
-    initializeLogout();
-}
-
-/* GET SAVED PROFILE */
-
-function getSavedProfile() {
+async function initializeAccountPage() {
     try {
-        const savedProfile = localStorage.getItem("zenvoraProfile");
+        const { data: authData, error: authError } =
+            await supabaseClient.auth.getUser();
 
-        if (!savedProfile) {
-            return null;
+        if (authError || !authData.user) {
+            window.location.href = "login.html";
+            return;
         }
 
-        return JSON.parse(savedProfile);
+        const user = authData.user;
+
+        const { data: databaseProfile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("*")
+                .eq("id", user.id)
+                .single();
+
+        if (profileError) {
+            console.error("Profile loading error:", profileError);
+            alert("Unable to load your profile. Please refresh the page.");
+            return;
+        }
+
+        const profile = {
+            id: user.id,
+            fullName: databaseProfile.full_name,
+            displayName: databaseProfile.full_name,
+            username: databaseProfile.username,
+            email: databaseProfile.email || user.email,
+            country: databaseProfile.country,
+            accountType: databaseProfile.account_type,
+            bio: databaseProfile.bio,
+            location: databaseProfile.location,
+            website: databaseProfile.website,
+            profession: databaseProfile.profession,
+            avatar_url: databaseProfile.avatar_url,
+            discoverable: databaseProfile.discoverable
+        };
+
+        displayProfile(profile);
+        displayAccountStatistics(profile);
+        displayRecentActivity(profile);
+        initializeLogout();
+
     } catch (error) {
-        console.error("Unable to load profile:", error);
-        return null;
+        console.error("Account initialization error:", error);
+        alert("Something went wrong loading your account.");
     }
 }
 
-/* DISPLAY PROFILE INFORMATION */
+/* DISPLAY PROFILE */
 
 function displayProfile(profile) {
     const nameElement = document.getElementById("profileName");
@@ -39,17 +71,7 @@ function displayProfile(profile) {
     const initialElement = document.getElementById("profileInitial");
     const roleElement = document.getElementById("accountRole");
 
-    if (!profile || typeof profile !== "object") {
-        if (nameElement) nameElement.textContent = "Your Name";
-        if (usernameElement) usernameElement.textContent = "@username";
-        if (initialElement) initialElement.textContent = "U";
-        if (roleElement) roleElement.textContent = "Account";
-
-        setText("profileCountry", "Country not added");
-        return;
-    }
-
-    const name = profile.fullName || profile.displayName || "Your Name";
+    const name = profile.fullName || "Your Name";
     const username = profile.username || "username";
 
     if (nameElement) {
@@ -57,7 +79,8 @@ function displayProfile(profile) {
     }
 
     if (usernameElement) {
-        usernameElement.textContent = `@${username.replace(/^@/, "")}`;
+        usernameElement.textContent =
+            `@${username.replace(/^@/, "")}`;
     }
 
     if (initialElement) {
@@ -67,57 +90,49 @@ function displayProfile(profile) {
 
     if (roleElement) {
         roleElement.textContent =
-            formatRole(profile.accountType || profile.role);
+            formatRole(profile.accountType);
     }
 
     setText("profileCountry", profile.country || "Country not added");
 }
 
-/* FORMAT ACCOUNT ROLE */
+/* FORMAT ROLE */
 
 function formatRole(role) {
-    if (!role) {
-        return "Account";
-    }
-
-    const formattedRole = String(role).toLowerCase();
-
-    if (formattedRole === "buyer") {
-        return "Buyer Account";
-    }
-
-    if (formattedRole === "seller") {
-        return "Seller Account";
-    }
+    if (role === "buyer") return "Buyer Account";
+    if (role === "seller") return "Seller Account";
 
     return "Account";
 }
 
-/* DISPLAY ACCOUNT STATISTICS */
+/* DISPLAY STATISTICS */
 
 function displayAccountStatistics(profile) {
     const posts = getSavedPosts();
 
-    const userId = profile && profile.id ? String(profile.id) : "";
-
     const myPosts = posts.filter(post => {
-        if (!userId) return false;
-
         const ownerId =
             post.userId ||
             post.ownerId ||
             post.authorId;
 
-        return ownerId && String(ownerId) === userId;
+        return ownerId && String(ownerId) === String(profile.id);
     });
 
-    const services = myPosts.filter(post => post.type === "service");
-    const projects = myPosts.filter(post => post.type === "project");
-    const jobs = myPosts.filter(post => post.type === "job");
+    setText(
+        "myServicesCount",
+        myPosts.filter(post => post.type === "service").length
+    );
 
-    setText("myServicesCount", services.length);
-    setText("myProjectsCount", projects.length);
-    setText("myJobsCount", jobs.length);
+    setText(
+        "myProjectsCount",
+        myPosts.filter(post => post.type === "project").length
+    );
+
+    setText(
+        "myJobsCount",
+        myPosts.filter(post => post.type === "job").length
+    );
 
     const conversations = getSavedConversations();
 
@@ -158,21 +173,15 @@ function getSavedConversations() {
     }
 }
 
-/* DISPLAY RECENT ACTIVITY */
+/* RECENT ACTIVITY */
 
 function displayRecentActivity(profile) {
-    const activityList = document.getElementById("recentActivityList");
+    const activityList =
+        document.getElementById("recentActivityList");
 
     if (!activityList) return;
 
     activityList.innerHTML = "";
-
-    const userId = profile && profile.id ? String(profile.id) : "";
-
-    if (!userId) {
-        showEmptyActivity(activityList);
-        return;
-    }
 
     const myPosts = getSavedPosts()
         .filter(post => {
@@ -181,7 +190,7 @@ function displayRecentActivity(profile) {
                 post.ownerId ||
                 post.authorId;
 
-            return ownerId && String(ownerId) === userId;
+            return ownerId && String(ownerId) === String(profile.id);
         })
         .sort((a, b) => {
             return new Date(b.createdAt || 0) -
@@ -190,52 +199,54 @@ function displayRecentActivity(profile) {
         .slice(0, 5);
 
     if (myPosts.length === 0) {
-        showEmptyActivity(activityList);
+        activityList.innerHTML = `
+            <div class="empty-activity">
+                <p>No recent activity to display.</p>
+            </div>
+        `;
         return;
     }
 
     myPosts.forEach(post => {
-        const activityItem = document.createElement("div");
-        activityItem.className = "activity-item";
+        const item = document.createElement("div");
 
-        const postType = capitalize(post.type || "post");
-        const postTitle = post.title || "Untitled post";
+        item.className = "activity-item";
 
-        activityItem.innerHTML = `
+        item.innerHTML = `
             <div class="activity-icon">✓</div>
             <div class="activity-details">
-                <h4>${escapeHTML(postType)} created</h4>
-                <p>${escapeHTML(postTitle)}</p>
+                <h4>${escapeHTML(capitalize(post.type))} created</h4>
+                <p>${escapeHTML(post.title || "Untitled post")}</p>
                 <span>${formatDate(post.createdAt)}</span>
             </div>
         `;
 
-        activityList.appendChild(activityItem);
+        activityList.appendChild(item);
     });
-}
-
-/* EMPTY ACTIVITY MESSAGE */
-
-function showEmptyActivity(container) {
-    container.innerHTML = `
-        <div class="empty-activity">
-            <p>No recent activity to display.</p>
-        </div>
-    `;
 }
 
 /* LOGOUT */
 
 function initializeLogout() {
-    const logoutButton = document.getElementById("logoutButton");
+    const logoutButton =
+        document.getElementById("logoutButton");
 
     if (!logoutButton) return;
 
-    logoutButton.addEventListener("click", () => {
-        alert(
-            "Authentication is not connected yet. " +
-            "Real account logout will be enabled after backend integration."
-        );
+    logoutButton.addEventListener("click", async () => {
+        const confirmed = confirm("Are you sure you want to log out?");
+
+        if (!confirmed) return;
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            console.error("Logout error:", error);
+            alert("Unable to log out. Please try again.");
+            return;
+        }
+
+        window.location.href = "login.html";
     });
 }
 
@@ -250,7 +261,7 @@ function setText(elementId, value) {
 }
 
 function capitalize(value) {
-    const text = String(value);
+    const text = String(value || "");
 
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
