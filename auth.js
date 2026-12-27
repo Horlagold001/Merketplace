@@ -1,3 +1,4 @@
+
 "use strict";
 
 /* ==========================================
@@ -25,8 +26,9 @@ function initializeRegistration() {
         event.preventDefault();
 
         const fullName = document.getElementById("fullName").value.trim();
-        const username = document.getElementById("username").value.trim();
+        const username = document.getElementById("username").value.trim().toLowerCase();
         const email = document.getElementById("email").value.trim();
+        const country = document.getElementById("country")?.value || "";
         const password = document.getElementById("password").value;
         const confirmPassword = document.getElementById("confirmPassword").value;
 
@@ -34,8 +36,13 @@ function initializeRegistration() {
             'input[name="accountType"]:checked'
         );
 
-        if (!fullName || !username || !email || !password || !confirmPassword) {
+        if (!fullName || !username || !email || !country || !password || !confirmPassword) {
             alert("Please complete all required fields.");
+            return;
+        }
+
+        if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+            alert("Username must contain 3–30 characters using only letters, numbers and underscores.");
             return;
         }
 
@@ -54,7 +61,17 @@ function initializeRegistration() {
             return;
         }
 
-        alert("Registration form validated. Supabase connection is the next step.");
+        const registrationData = {
+            fullName,
+            username,
+            email,
+            country,
+            accountType: accountType.value
+        };
+
+        console.log("Registration details validated:", registrationData);
+
+        alert("Registration details validated successfully. Supabase connection is the next step.");
     });
 }
 
