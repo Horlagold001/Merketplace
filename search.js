@@ -36,13 +36,18 @@ function initializeSearchPage() {
         const term = searchTerm.toLowerCase();
 
         return posts.filter((post) => {
+            if (!post || typeof post !== "object") return false;
+
             const searchableContent = [
                 post.title,
                 post.description,
                 post.category,
                 post.location,
                 post.type
-            ].join(" ").toLowerCase();
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
 
             return searchableContent.includes(term);
         });
@@ -77,10 +82,9 @@ function initializeSearchPage() {
             const details = document.createElement("p");
             details.className = "search-result-details";
 
-            const category = post.category || "Uncategorized";
-            const location = post.location || "Location not specified";
-
-            details.textContent = `${category} · ${location}`;
+            details.textContent =
+                `${post.category || "Uncategorized"} · ` +
+                `${post.location || "Location not specified"}`;
 
             card.append(type, title, description, details);
             resultsList.appendChild(card);
@@ -119,7 +123,6 @@ function initializeSearchPage() {
         window.history.replaceState({}, "", url);
     });
 
-    // Support searches opened through a URL.
     const urlParams = new URLSearchParams(window.location.search);
     const initialSearch = urlParams.get("q");
 
