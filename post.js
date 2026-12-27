@@ -31,7 +31,6 @@ function initializePostForm() {
 
     if (!postType || !amountLabel) return;
 
-    // Create submission message
     const statusMessage = document.createElement("p");
     statusMessage.id = "postStatusMessage";
     statusMessage.setAttribute("role", "status");
@@ -39,7 +38,6 @@ function initializePostForm() {
 
     form.querySelector(".post-form-actions").prepend(statusMessage);
 
-    // Create image preview
     const imagePreview = document.createElement("img");
     imagePreview.id = "postImagePreview";
     imagePreview.alt = "Selected post image preview";
@@ -52,7 +50,8 @@ function initializePostForm() {
 
     let imagePreviewURL = null;
 
-    // Dynamic fields
+    // DYNAMIC POST FIELDS
+
     function updatePostFields() {
         const type = postType.value;
 
@@ -77,7 +76,8 @@ function initializePostForm() {
 
     updatePostFields();
 
-    // Image validation and preview
+    // IMAGE VALIDATION AND PREVIEW
+
     imageInput.addEventListener("change", () => {
         const file = imageInput.files[0];
 
@@ -113,7 +113,24 @@ function initializePostForm() {
         imagePreview.hidden = false;
     });
 
-    // Form submission
+    // LOAD EXISTING POSTS
+
+    function getSavedPosts() {
+        try {
+            const saved = JSON.parse(
+                localStorage.getItem("zenvoraPosts") || "[]"
+            );
+
+            return Array.isArray(saved) ? saved : [];
+
+        } catch (error) {
+            console.error("Could not read saved posts:", error);
+            return [];
+        }
+    }
+
+    // SAVE SUBMITTED POST
+
     form.addEventListener("submit", (event) => {
         event.preventDefault();
 
@@ -124,19 +141,15 @@ function initializePostForm() {
         const description = document.getElementById("postDescription").value.trim();
 
         const postAmount = amount.value;
+        const imageFile = imageInput.files[0];
 
-        if (!selectedType) {
-            alert("Please select a post type.");
-            postType.focus();
+        if (!selectedType || !postTitle || !description) {
+            alert("Please complete all required fields.");
             return;
         }
 
-        if (!postTitle || !description) {
-            alert("Please complete the title and description.");
-            return;
-        }
-
-        if (postAmount !== "" && Number(postAmount) < 0) {
+        if (postAmount !== "" &&
+            (!Number.isFinite(Number(postAmount)) || Number(postAmount) < 0)) {
             alert("Please enter a valid amount.");
             amount.focus();
             return;
@@ -160,17 +173,72 @@ function initializePostForm() {
             return;
         }
 
-        statusMessage.textContent =
-            "Your post has passed validation. Actual publishing will be enabled when the backend is connected.";
+        if (imageFile) {
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
 
-        statusMessage.style.color = "#3978D5";
+            if (!allowedTypes.includes(imageFile.type) ||
+                imageFile.size > 5 * 1024 * 1024) {
+                alert("Please select a valid image not exceeding 5MB.");
+                return;
+            }
+        }
 
-        console.log("Validated Zenvora post:", {
+        const post = {
+            id: "post_" + Date.now(),
             type: selectedType,
             title: postTitle,
             description: description,
-            amount: postAmount,
-            currency: document.getElementById("postCurrency").value
-        });
+            category: document.getElementById("postCategory").value,
+            amount: postAmount === "" ? null : Number(postAmount),
+            currency: document.getElementById("postCurrency").value,
+            location: document.getElementById("postLocation").value.trim(),
+            workArrangement: document.getElementById("workArrangement").value,
+            deliveryTime: selectedType === "service" ? deliveryTime.value : null,
+            deadline: selectedType === "project" ? deadline.value : null,
+            employmentType: selectedType === "job" ? employmentType.value : null,
+            createdAt: new Date().toISOString()
+        };
+
+        const savedPosts = getSavedPosts();
+
+        savedPosts.unshift(post);
+
+        try {
+            localStorage.setItem(
+                "zenvoraPosts",
+                JSON.stringify(savedPosts)
+            );
+
+            statusMessage.textContent =
+                "Your post has been submitted successfully on this browser.";
+
+            statusMessage.style.color = "#3978D5";
+
+            console.log("Zenvora post saved:", post);
+
+            form.reset();
+
+            updatePostFields();
+
+            if (imagePreviewURL) {
+                URL.revokeObjectURL(imagePreviewURL);
+                imagePreviewURL = null;
+            }
+
+            imagePreview.hidden = true;
+            imagePreview.removeAttribute("src");
+
+        } catch (error) {
+            console.error("Could not save post:", error);
+
+            statusMessage.textContent =
+                "Unable to save this post in browser storage. Please try again.";
+
+            statusMessage.style.color = "#c0392b";
+        }
     });
 }
