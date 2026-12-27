@@ -3,15 +3,33 @@
 
 /* ==========================================
    ZENVORA MARKETPLACE
-   AUTHENTICATION JAVASCRIPT
+   SUPABASE AUTHENTICATION
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+    if (!window.supabase || typeof supabaseClient === "undefined") {
+        console.error("Supabase has not been initialized.");
+        alert("Connection error. Please refresh the page.");
+        return;
+    }
+
     initializeRegistration();
     initializeLogin();
     initializeForgotPassword();
     initializePasswordReset();
 });
+
+/* HELPER: SHOW MESSAGE */
+
+function showMessage(message) {
+    alert(message);
+}
+
+/* HELPER: GET FIELD VALUE */
+
+function getValue(id) {
+    return document.getElementById(id)?.value.trim() || "";
+}
 
 /* ==========================================
    REGISTRATION
@@ -22,56 +40,105 @@ function initializeRegistration() {
 
     if (!form) return;
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const fullName = document.getElementById("fullName").value.trim();
-        const username = document.getElementById("username").value.trim().toLowerCase();
-        const email = document.getElementById("email").value.trim();
-        const country = document.getElementById("country")?.value || "";
-        const password = document.getElementById("password").value;
-        const confirmPassword = document.getElementById("confirmPassword").value;
+        const fullName = getValue("fullName");
+        const username = getValue("username").toLowerCase();
+        const email = getValue("email").toLowerCase();
+        const country = getValue("country");
+        const password = getValue("password");
+        const confirmPassword = getValue("confirmPassword");
 
-        const accountType = document.querySelector(
+        const selectedRole = document.querySelector(
             'input[name="accountType"]:checked'
         );
 
-        if (!fullName || !username || !email || !country || !password || !confirmPassword) {
-            alert("Please complete all required fields.");
+        const accountType = selectedRole?.value || "";
+
+        if (!fullName || !username || !email || !country || !password) {
+            showMessage("Please complete all required fields.");
             return;
         }
 
         if (!/^[a-z0-9_]{3,30}$/.test(username)) {
-            alert("Username must contain 3–30 characters using only letters, numbers and underscores.");
+            showMessage(
+                "Username must be 3–30 characters and contain only lowercase letters, numbers or underscores."
+            );
             return;
         }
 
-        if (!accountType) {
-            alert("Please select an account type.");
+        if (!["buyer", "seller"].includes(accountType)) {
+            showMessage("Please select your account type.");
             return;
         }
 
         if (password.length < 8) {
-            alert("Your password must contain at least 8 characters.");
+            showMessage("Your password must contain at least 8 characters.");
             return;
         }
 
         if (password !== confirmPassword) {
-            alert("Your passwords do not match.");
+            showMessage("Your passwords do not match.");
             return;
         }
 
-        const registrationData = {
-            fullName,
-            username,
-            email,
-            country,
-            accountType: accountType.value
-        };
+        const submitButton = form.querySelector(
+            'button[type="submit"], input[type="submit"]'
+        );
 
-        console.log("Registration details validated:", registrationData);
+        setLoading(submitButton, true, "Creating account...");
 
-        alert("Registration details validated successfully. Supabase connection is the next step.");
+        try {
+            const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                        username,
+                        country,
+                        account_type: accountType
+                    },
+                    emailRedirectTo: window.location.origin +
+                        window.location.pathname.replace(
+                            /[^/]*$/,
+                            "login.html"
+                        )
+                }
+            });
+
+            if (error) throw error;
+
+            if (data.session) {
+                showMessage("Your Zenvora account has been created successfully.");
+
+                window.location.href = "account.html";
+            } else {
+                showMessage(
+                    "Registration successful! Please check your email and click the verification link before logging in."
+                );
+
+                form.reset();
+            }
+
+        } catch (error) {
+            console.error("Registration error:", error);
+
+            if (error.code === "23505" ||
+                error.message?.toLowerCase().includes("duplicate")) {
+                showMessage(
+                    "That username is already in use. Please choose another."
+                );
+            } else {
+                showMessage(
+                    error.message || "Unable to create your account. Please try again."
+                );
+            }
+
+        } finally {
+            setLoading(submitButton, false, "Create Account");
+        }
     });
 }
 
@@ -84,18 +151,50 @@ function initializeLogin() {
 
     if (!form) return;
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const email = form.querySelector('input[type="email"]').value.trim();
-        const password = form.querySelector('input[type="password"]').value;
+        const email = getValue("email").toLowerCase();
+        const password = getValue("password");
 
         if (!email || !password) {
-            alert("Please enter your email and password.");
+            showMessage("Please enter your email and password.");
             return;
         }
 
-        alert("Login form validated. Supabase connection is the next step.");
+        const submitButton = form.querySelector(
+            'button[type="submit"], input[type="submit"]'
+        );
+
+        setLoading(submitButton, true, "Logging in...");
+
+        try {
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+            if (error) throw error;
+
+            if (!data.session) {
+                throw new Error("Unable to establish your login session.");
+            }
+
+            showMessage("Welcome back to Zenvora!");
+
+            window.location.href = "account.html";
+
+        } catch (error) {
+            console.error("Login error:", error);
+
+            showMessage(
+                error.message || "Login failed. Please check your details."
+            );
+
+        } finally {
+            setLoading(submitButton, false, "Log In");
+        }
     });
 }
 
@@ -108,17 +207,50 @@ function initializeForgotPassword() {
 
     if (!form) return;
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const email = document.getElementById("resetEmail").value.trim();
+        const email = getValue("email").toLowerCase();
 
         if (!email) {
-            alert("Please enter your email address.");
+            showMessage("Please enter your email address.");
             return;
         }
 
-        alert("Email validated. Password recovery will be connected to Supabase.");
+        const submitButton = form.querySelector(
+            'button[type="submit"], input[type="submit"]'
+        );
+
+        setLoading(submitButton, true, "Sending...");
+
+        try {
+            const redirectUrl = window.location.origin +
+                window.location.pathname.replace(
+                    /[^/]*$/,
+                    "reset-password.html"
+                );
+
+            const { error } =
+                await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: redirectUrl
+                });
+
+            if (error) throw error;
+
+            showMessage(
+                "If an account exists for that email, a password recovery link will be sent. Please check your inbox."
+            );
+
+        } catch (error) {
+            console.error("Password recovery error:", error);
+
+            showMessage(
+                error.message || "Unable to send the recovery email."
+            );
+
+        } finally {
+            setLoading(submitButton, false, "Send Reset Link");
+        }
     });
 }
 
@@ -131,22 +263,91 @@ function initializePasswordReset() {
 
     if (!form) return;
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const password = document.getElementById("newPassword").value;
-        const confirmPassword = document.getElementById("confirmNewPassword").value;
+        const password = getValue("password");
+        const confirmPassword = getValue("confirmPassword");
 
         if (password.length < 8) {
-            alert("Your new password must contain at least 8 characters.");
+            showMessage("Your new password must contain at least 8 characters.");
             return;
         }
 
         if (password !== confirmPassword) {
-            alert("Your passwords do not match.");
+            showMessage("Your passwords do not match.");
             return;
         }
 
-        alert("Password validated. Supabase password reset is the next step.");
+        const submitButton = form.querySelector(
+            'button[type="submit"], input[type="submit"]'
+        );
+
+        setLoading(submitButton, true, "Updating password...");
+
+        try {
+            const { data, error } = await supabaseClient.auth.updateUser({
+                password
+            });
+
+            if (error) throw error;
+
+            if (!data.user) {
+                throw new Error("Password could not be updated.");
+            }
+
+            showMessage(
+                "Your password has been updated successfully. Please log in."
+            );
+
+            await supabaseClient.auth.signOut();
+
+            window.location.href = "login.html";
+
+        } catch (error) {
+            console.error("Password update error:", error);
+
+            showMessage(
+                error.message ||
+                "Unable to update your password. Please use a valid recovery link."
+            );
+
+        } finally {
+            setLoading(submitButton, false, "Reset Password");
+        }
     });
+}
+
+/* ==========================================
+   BUTTON LOADING STATE
+========================================== */
+
+function setLoading(button, loading, loadingText) {
+    if (!button) return;
+
+    if (loading) {
+        button.dataset.originalText =
+            button.tagName === "INPUT"
+                ? button.value
+                : button.textContent;
+
+        button.disabled = true;
+
+        if (button.tagName === "INPUT") {
+            button.value = loadingText;
+        } else {
+            button.textContent = loadingText;
+        }
+
+    } else {
+        button.disabled = false;
+
+        if (button.dataset.originalText) {
+            if (button.tagName === "INPUT") {
+                button.value = button.dataset.originalText;
+            } else {
+                button.textContent = button.dataset.originalText;
+            }
+        }
+    }
 }
