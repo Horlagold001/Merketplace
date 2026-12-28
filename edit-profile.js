@@ -4,20 +4,23 @@
 /* ==========================================
    ZENVORA MARKETPLACE
    EDIT PROFILE
-   FRONTEND VERSION
+   SUPABASE CONNECTED VERSION
 ========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-    initializeEditProfile();
-});
-
+let currentUser = null;
+let currentProfile = null;
 let selectedProfilePhoto = null;
 let removeProfilePhoto = false;
 
+document.addEventListener("DOMContentLoaded", initializeEditProfile);
+
 /* INITIALIZE */
 
-function initializeEditProfile() {
-    loadProfileInformation();
+async function initializeEditProfile() {
+    if (!window.supabaseClient) {
+        alert("Supabase is not initialized. Please check supabase.js.");
+        return;
+    }
 
     const form = document.getElementById("editProfileForm");
     const photoInput = document.getElementById("profilePhoto");
@@ -40,45 +43,58 @@ function initializeEditProfile() {
     }
 
     initializePhotoRemoval();
+
+    await loadProfileInformation();
 }
 
-/* LOAD SAVED PROFILE */
+/* LOAD PROFILE FROM SUPABASE */
 
-function loadProfileInformation() {
-    const profile = getProfile();
-
-    if (!profile) return;
-
-    setField("displayName", profile.displayName || profile.fullName);
-    setField("username", profile.username);
-    setField("bio", profile.bio);
-    setField("location", profile.location);
-    setField("website", profile.website);
-    setField("profession", profile.profession);
-
-    const discoverable = document.getElementById("discoverable");
-
-    if (discoverable) {
-        discoverable.checked = profile.discoverable !== false;
-    }
-
-    if (profile.photoDataUrl) {
-        displayProfilePhoto(profile.photoDataUrl);
-    }
-}
-
-/* GET PROFILE */
-
-function getProfile() {
+async function loadProfileInformation() {
     try {
-        const saved = localStorage.getItem("zenvoraProfile");
+        const { data: userData, error: userError } =
+            await supabaseClient.auth.getUser();
 
-        if (!saved) return null;
+        if (userError || !userData.user) {
+            window.location.href = "login.html";
+            return;
+        }
 
-        return JSON.parse(saved);
+        currentUser = userData.user;
+
+        const { data: profile, error } = await supabaseClient
+            .from("profiles")
+            .select("*")
+            .eq("id", currentUser.id)
+            .single();
+
+        if (error) {
+            console.error("Profile loading error:", error);
+            alert("Unable to load your profile. Please try again.");
+            return;
+        }
+
+        currentProfile = profile;
+
+        setField("displayName", profile.full_name);
+        setField("username", profile.username);
+        setField("bio", profile.bio);
+        setField("location", profile.location);
+        setField("website", profile.website);
+        setField("profession", profile.profession);
+
+        const discoverable = document.getElementById("discoverable");
+
+        if (discoverable) {
+            discoverable.checked = profile.discoverable !== false;
+        }
+
+        if (profile.avatar_url) {
+            displayProfilePhoto(profile.avatar_url);
+        }
+
     } catch (error) {
-        console.error("Unable to load profile:", error);
-        return null;
+        console.error("Profile loading failed:", error);
+        alert("Something went wrong while loading your profile.");
     }
 }
 
@@ -149,18 +165,27 @@ function handleProfilePhoto(event) {
                 canvas.height
             );
 
-            selectedProfilePhoto = canvas.toDataURL(
+            canvas.toBlob(
+                blob => {
+                    if (!blob) {
+                        alert("Unable to process this image.");
+                        return;
+                    }
+
+                    selectedProfilePhoto = blob;
+                    removeProfilePhoto = false;
+
+                    displayProfilePhoto(
+                        URL.createObjectURL(blob)
+                    );
+                },
                 "image/jpeg",
                 0.75
             );
-
-            removeProfilePhoto = false;
-
-            displayProfilePhoto(selectedProfilePhoto);
         };
 
         image.onerror = () => {
-            alert("Unable to process this image. Please try another.");
+            alert("Unable to process this image.");
         };
 
         image.src = reader.result;
@@ -220,10 +245,46 @@ function initializePhotoRemoval() {
     });
 }
 
+/* UPLOAD PROFILE PHOTO */
+
+async function uploadProfilePhoto() {
+    if (!selectedProfilePhoto) {
+        return currentProfile.avatar_url || null;
+    }
+
+    const filePath =
+        currentUser.id + "/" +
+        Date.now() + ".jpg";
+
+    const { error } = await supabaseClient
+        .storage
+        .from("profile-photos")
+        .upload(filePath, selectedProfilePhoto, {
+            contentType: "image/jpeg",
+            upsert: false
+        });
+
+    if (error) {
+        throw error;
+    }
+
+    const { data } = supabaseClient
+        .storage
+        .from("profile-photos")
+        .getPublicUrl(filePath);
+
+    return data.publicUrl;
+}
+
 /* SAVE PROFILE */
 
-function saveProfile(event) {
+async function saveProfile(event) {
     event.preventDefault();
+
+    if (!currentUser || !currentProfile) {
+        alert("Your profile has not loaded. Please refresh the page.");
+        return;
+    }
 
     const displayName = document
         .getElementById("displayName")?.value.trim() || "";
@@ -233,6 +294,18 @@ function saveProfile(event) {
 
     const bio = document
         .getElementById("bio")?.value.trim() || "";
+
+    const location = document
+        .getElementById("location")?.value.trim() || "";
+
+    const website = document
+        .getElementById("website")?.value.trim() || "";
+
+    const profession = document
+        .getElementById("profession")?.value.trim() || "";
+
+    const discoverable =
+        document.getElementById("discoverable")?.checked ?? true;
 
     if (displayName.length < 2) {
         alert("Please enter your full name.");
@@ -246,52 +319,70 @@ function saveProfile(event) {
         return;
     }
 
-    const previousProfile = getProfile() || {};
+    const form = document.getElementById("editProfileForm");
+    const submitButton = form?.querySelector('[type="submit"]');
 
-    const profile = {
-        ...previousProfile,
-
-        displayName: displayName,
-        username: username,
-        bio: bio,
-
-        location: document
-            .getElementById("location")?.value.trim() || "",
-
-        website: document
-            .getElementById("website")?.value.trim() || "",
-
-        profession: document
-            .getElementById("profession")?.value.trim() || "",
-
-        discoverable: document
-            .getElementById("discoverable")?.checked ?? true,
-
-        photoDataUrl: removeProfilePhoto
-            ? null
-            : selectedProfilePhoto || previousProfile.photoDataUrl || null,
-
-        updatedAt: new Date().toISOString()
-    };
+    const originalButtonText = submitButton?.textContent;
 
     try {
-        localStorage.setItem(
-            "zenvoraProfile",
-            JSON.stringify(profile)
-        );
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Saving...";
+        }
 
-        alert(
-            "Your profile changes have been saved on this browser."
-        );
+        let avatarUrl = currentProfile.avatar_url || null;
+
+        if (removeProfilePhoto) {
+            avatarUrl = null;
+        } else if (selectedProfilePhoto) {
+            avatarUrl = await uploadProfilePhoto();
+        }
+
+        const updatedProfile = {
+            full_name: displayName,
+            username: username,
+            bio: bio,
+            location: location,
+            website: website,
+            profession: profession,
+            discoverable: discoverable,
+            avatar_url: avatarUrl,
+            updated_at: new Date().toISOString()
+        };
+
+        const { data, error } = await supabaseClient
+            .from("profiles")
+            .update(updatedProfile)
+            .eq("id", currentUser.id)
+            .select()
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        currentProfile = data;
+
+        alert("Your profile has been updated successfully.");
 
         window.location.href = "account.html";
 
     } catch (error) {
-        console.error("Unable to save profile:", error);
+        console.error("Profile update error:", error);
 
-        alert(
-            "Unable to save your profile in browser storage. " +
-            "Try using a smaller profile photo."
-        );
+        if (error.code === "23505") {
+            alert("That username is already taken. Please choose another.");
+        } else {
+            alert(
+                "Unable to save your profile. " +
+                (error.message || "Please try again.")
+            );
+        }
+
+    } finally {
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText || "Save Changes";
+        }
     }
 }
