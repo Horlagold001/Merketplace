@@ -10,7 +10,7 @@ const SUPABASE_URL =
     "https://cuhcyvlyhpmmspcxsliu.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
-    "YOUR_EXISTING_PUBLISHABLE_KEY";
+    "sb_publishable_mKLdBBfyILOv61xsrdzg_g_omIhdDva";
 
 if (!window.supabase) {
     console.error("Supabase library failed to load.");
