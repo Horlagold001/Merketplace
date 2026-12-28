@@ -39,3 +39,35 @@ function initializeSearch() {
             "search.html?q=" + encodeURIComponent(searchTerm);
     });
 }
+
+/* ==========================================
+   FOUNDER DASHBOARD VISIBILITY
+========================================== */
+
+async function checkFounderAccess() {
+    const founderEmail = "zenvoratechhub@gmail.com";
+
+    const dashboardLink =
+        document.getElementById("founderDashboardLink");
+
+    if (!dashboardLink || !window.supabaseClient) return;
+
+    try {
+        const { data, error } =
+            await window.supabaseClient.auth.getUser();
+
+        if (error || !data.user) return;
+
+        if (
+            data.user.email?.toLowerCase() ===
+            founderEmail.toLowerCase()
+        ) {
+            dashboardLink.style.display = "";
+        }
+
+    } catch (error) {
+        console.error("Founder access check failed:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", checkFounderAccess);
