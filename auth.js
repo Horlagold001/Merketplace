@@ -7,7 +7,7 @@
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-    if (!window.supabase || typeof supabaseClient === "undefined") {
+    if (!window.supabase || !window.supabaseClient) {
         console.error("Supabase has not been initialized.");
         alert("Connection error. Please refresh the page.");
         return;
@@ -90,7 +90,7 @@ function initializeRegistration() {
         setLoading(submitButton, true, "Creating account...");
 
         try {
-            const { data, error } = await supabaseClient.auth.signUp({
+            const { data, error } = await window.supabaseClient.auth.signUp({
                 email,
                 password,
                 options: {
@@ -100,11 +100,9 @@ function initializeRegistration() {
                         country,
                         account_type: accountType
                     },
-                    emailRedirectTo: window.location.origin +
-                        window.location.pathname.replace(
-                            /[^/]*$/,
-                            "login.html"
-                        )
+
+                    // Email confirmation redirects to Zenvora homepage
+                    emailRedirectTo: window.location.origin + "/"
                 }
             });
 
@@ -112,11 +110,10 @@ function initializeRegistration() {
 
             if (data.session) {
                 showMessage("Your Zenvora account has been created successfully.");
-
                 window.location.href = "account.html";
             } else {
                 showMessage(
-                    "Registration successful! Please check your email and click the verification link before logging in."
+                    "Registration successful! Please check your email and click the verification link to activate your account."
                 );
 
                 form.reset();
@@ -125,8 +122,10 @@ function initializeRegistration() {
         } catch (error) {
             console.error("Registration error:", error);
 
-            if (error.code === "23505" ||
-                error.message?.toLowerCase().includes("duplicate")) {
+            if (
+                error.code === "23505" ||
+                error.message?.toLowerCase().includes("duplicate")
+            ) {
                 showMessage(
                     "That username is already in use. Please choose another."
                 );
@@ -170,7 +169,7 @@ function initializeLogin() {
 
         try {
             const { data, error } =
-                await supabaseClient.auth.signInWithPassword({
+                await window.supabaseClient.auth.signInWithPassword({
                     email,
                     password
                 });
@@ -231,7 +230,7 @@ function initializeForgotPassword() {
                 );
 
             const { error } =
-                await supabaseClient.auth.resetPasswordForEmail(email, {
+                await window.supabaseClient.auth.resetPasswordForEmail(email, {
                     redirectTo: redirectUrl
                 });
 
@@ -286,9 +285,10 @@ function initializePasswordReset() {
         setLoading(submitButton, true, "Updating password...");
 
         try {
-            const { data, error } = await supabaseClient.auth.updateUser({
-                password
-            });
+            const { data, error } =
+                await window.supabaseClient.auth.updateUser({
+                    password
+                });
 
             if (error) throw error;
 
@@ -300,7 +300,7 @@ function initializePasswordReset() {
                 "Your password has been updated successfully. Please log in."
             );
 
-            await supabaseClient.auth.signOut();
+            await window.supabaseClient.auth.signOut();
 
             window.location.href = "login.html";
 
