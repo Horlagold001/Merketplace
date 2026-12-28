@@ -14,7 +14,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function initializeMarketplace() {
     initializeSearch();
+    initializeNavigation();
 }
+
+/* ==========================================
+   SEARCH
+========================================== */
 
 function initializeSearch() {
     const searchForm = document.getElementById("marketplaceSearch");
@@ -41,33 +46,111 @@ function initializeSearch() {
 }
 
 /* ==========================================
-   FOUNDER DASHBOARD VISIBILITY
+   NAVIGATION AUTHENTICATION
 ========================================== */
 
-async function checkFounderAccess() {
-    const founderEmail = "zenvoratechhub@gmail.com";
+async function initializeNavigation() {
 
-    const dashboardLink =
-        document.getElementById("founderDashboardLink");
+    const loginLink = document.getElementById("loginNavLink");
+    const joinLink = document.getElementById("joinNavLink");
+    const accountLink = document.getElementById("accountNavLink");
+    const founderLink = document.getElementById("founderDashboardLink");
+    const logoutButton = document.getElementById("logoutNavButton");
 
-    if (!dashboardLink || !window.supabaseClient) return;
+    if (!window.supabaseClient) {
+        console.error("Supabase client is not initialized.");
+        return;
+    }
 
     try {
+
         const { data, error } =
             await window.supabaseClient.auth.getUser();
 
-        if (error || !data.user) return;
+        if (error) {
+            throw error;
+        }
 
-        if (
-            data.user.email?.toLowerCase() ===
-            founderEmail.toLowerCase()
-        ) {
-            dashboardLink.style.display = "";
+        const user = data.user;
+
+        if (user) {
+
+            // Hide guest navigation
+            if (loginLink) loginLink.style.display = "none";
+            if (joinLink) joinLink.style.display = "none";
+
+            // Show account navigation
+            if (accountLink) accountLink.style.display = "";
+
+            // Show logout
+            if (logoutButton) logoutButton.style.display = "";
+
+            // Founder access
+            const founderEmail = "zenvoratechhub@gmail.com";
+
+            if (
+                founderLink &&
+                user.email?.toLowerCase() === founderEmail.toLowerCase()
+            ) {
+                founderLink.style.display = "";
+            }
+
+        } else {
+
+            // Guest navigation
+            if (loginLink) loginLink.style.display = "";
+            if (joinLink) joinLink.style.display = "";
+
+            // Hide authenticated navigation
+            if (accountLink) accountLink.style.display = "none";
+            if (founderLink) founderLink.style.display = "none";
+            if (logoutButton) logoutButton.style.display = "none";
+
         }
 
     } catch (error) {
-        console.error("Founder access check failed:", error);
+
+        console.error("Navigation authentication error:", error);
+
     }
+
+    initializeLogout(logoutButton);
 }
 
-document.addEventListener("DOMContentLoaded", checkFounderAccess);
+/* ==========================================
+   LOGOUT
+========================================== */
+
+function initializeLogout(logoutButton) {
+
+    if (!logoutButton) return;
+
+    logoutButton.addEventListener("click", async () => {
+
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Logging out...";
+
+        try {
+
+            const { error } =
+                await window.supabaseClient.auth.signOut();
+
+            if (error) {
+                throw error;
+            }
+
+            window.location.href = "login.html";
+
+        } catch (error) {
+
+            console.error("Logout failed:", error);
+
+            alert("Unable to log out. Please try again.");
+
+            logoutButton.disabled = false;
+            logoutButton.textContent = "Log out";
+
+        }
+
+    });
+}
