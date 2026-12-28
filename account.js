@@ -13,8 +13,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function initializeAccountPage() {
     try {
+        const client = window.supabaseClient;
+
+        if (!client) {
+            console.error("Supabase client is not initialized.");
+            return;
+        }
+
         const { data: authData, error: authError } =
-            await supabaseClient.auth.getUser();
+            await client.auth.getUser();
 
         if (authError || !authData.user) {
             window.location.href = "login.html";
@@ -24,7 +31,7 @@ async function initializeAccountPage() {
         const user = authData.user;
 
         const { data: databaseProfile, error: profileError } =
-            await supabaseClient
+            await client
                 .from("profiles")
                 .select("*")
                 .eq("id", user.id)
@@ -86,6 +93,38 @@ function displayProfile(profile) {
     if (initialElement) {
         initialElement.textContent =
             name.trim().charAt(0).toUpperCase() || "U";
+
+        const avatarContainer = initialElement.closest(".profile-avatar");
+
+        if (avatarContainer) {
+            const existingImage =
+                avatarContainer.querySelector(".account-profile-photo");
+
+            if (existingImage) {
+                existingImage.remove();
+            }
+
+            if (profile.avatar_url) {
+                const image = document.createElement("img");
+
+                image.src = profile.avatar_url;
+                image.alt = `${name}'s profile photo`;
+                image.className = "account-profile-photo";
+
+                image.onerror = () => {
+                    image.remove();
+                    initialElement.style.display = "";
+                };
+
+                image.onload = () => {
+                    initialElement.style.display = "none";
+                };
+
+                avatarContainer.insertBefore(image, initialElement);
+            } else {
+                initialElement.style.display = "";
+            }
+        }
     }
 
     if (roleElement) {
@@ -101,7 +140,6 @@ function displayProfile(profile) {
 function formatRole(role) {
     if (role === "buyer") return "Buyer Account";
     if (role === "seller") return "Seller Account";
-
     return "Account";
 }
 
@@ -112,27 +150,19 @@ function displayAccountStatistics(profile) {
 
     const myPosts = posts.filter(post => {
         const ownerId =
-            post.userId ||
-            post.ownerId ||
-            post.authorId;
+            post.userId || post.ownerId || post.authorId;
 
         return ownerId && String(ownerId) === String(profile.id);
     });
 
-    setText(
-        "myServicesCount",
-        myPosts.filter(post => post.type === "service").length
-    );
+    setText("myServicesCount",
+        myPosts.filter(post => post.type === "service").length);
 
-    setText(
-        "myProjectsCount",
-        myPosts.filter(post => post.type === "project").length
-    );
+    setText("myProjectsCount",
+        myPosts.filter(post => post.type === "project").length);
 
-    setText(
-        "myJobsCount",
-        myPosts.filter(post => post.type === "job").length
-    );
+    setText("myJobsCount",
+        myPosts.filter(post => post.type === "job").length);
 
     const conversations = getSavedConversations();
 
@@ -186,9 +216,7 @@ function displayRecentActivity(profile) {
     const myPosts = getSavedPosts()
         .filter(post => {
             const ownerId =
-                post.userId ||
-                post.ownerId ||
-                post.authorId;
+                post.userId || post.ownerId || post.authorId;
 
             return ownerId && String(ownerId) === String(profile.id);
         })
@@ -238,7 +266,8 @@ function initializeLogout() {
 
         if (!confirmed) return;
 
-        const { error } = await supabaseClient.auth.signOut();
+        const { error } =
+            await window.supabaseClient.auth.signOut();
 
         if (error) {
             console.error("Logout error:", error);
@@ -262,7 +291,6 @@ function setText(elementId, value) {
 
 function capitalize(value) {
     const text = String(value || "");
-
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
