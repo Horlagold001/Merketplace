@@ -19,33 +19,62 @@
 
 <body>
 
-    <!-- HEADER -->
-    <header class="site-header">
-        <nav class="navbar">
+   <!-- HEADER -->
+<header class="site-header">
+    <div class="container navbar">
 
-            <a href="index.html" class="brand">
-                <span class="brand-mark">Z</span>
-                <span class="brand-name">Zenvora</span>
+        <a href="index.html" class="brand">
+            <span class="brand-mark">Z</span>
+            <span>ZENVORA</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="search.html">Search</a>
+            <a href="services.html">Services</a>
+            <a href="projects.html">Projects</a>
+            <a href="jobs.html">Jobs</a>
+            <a href="post.html">Post</a>
+            <a href="messages.html">Messages</a>
+
+            <a href="account.html"
+               id="accountNavLink"
+               style="display: none;">
+                Account
             </a>
 
-            <div class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="search.html">Search</a>
-                <a href="services.html">Services</a>
-                <a href="projects.html">Projects</a>
-                <a href="jobs.html">Jobs</a>
-                <a href="post.html">Post</a>
-                <a href="messages.html">Messages</a>
-                <a href="account.html" class="active">Account</a>
-            </div>
+            <a href="founder-dashboard.html"
+               id="founderDashboardLink"
+               style="display: none;">
+                Founder Dashboard
+            </a>
+        </div>
 
-            <div class="nav-actions">
-                <a href="login.html" class="btn-login">Log in</a>
-                <a href="register.html" class="btn-primary">Join Zenvora</a>
-            </div>
+        <div class="nav-actions">
 
-        </nav>
-    </header>
+            <a href="login.html"
+               class="btn btn-outline"
+               id="loginNavLink">
+                Log in
+            </a>
+
+            <a href="register.html"
+               class="btn btn-primary"
+               id="joinNavLink">
+                Join Zenvora
+            </a>
+
+            <button type="button"
+                    class="btn btn-outline"
+                    id="logoutNavButton"
+                    style="display: none;">
+                Log out
+            </button>
+
+        </div>
+
+    </div>
+</header>
 
 
     <!-- ACCOUNT PAGE -->
