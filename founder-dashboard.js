@@ -1,18 +1,65 @@
+
 "use strict";
 
 /* ==========================================
    ZENVORA FOUNDER DASHBOARD
-   FRONTEND INTERACTIONS
+   SECURE ACCESS + FRONTEND INTERACTIONS
 ========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-    initializeFounderDashboard();
+const ZENVORA_FOUNDER_EMAIL = "zenvoratechhub@gmail.com";
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await verifyFounderAccess();
 });
+
+/* ==========================================
+   FOUNDER ACCESS VERIFICATION
+========================================== */
+
+async function verifyFounderAccess() {
+    const client = window.supabaseClient;
+
+    if (!client) {
+        console.error("Supabase connection unavailable.");
+        window.location.replace("login.html");
+        return;
+    }
+
+    try {
+        const { data, error } = await client.auth.getUser();
+
+        if (error || !data.user) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        const userEmail = data.user.email?.toLowerCase();
+
+        if (userEmail !== ZENVORA_FOUNDER_EMAIL.toLowerCase()) {
+            console.warn("Unauthorized founder dashboard access.");
+            window.location.replace("account.html");
+            return;
+        }
+
+        // Only initialize dashboard after founder verification.
+        initializeFounderDashboard();
+
+    } catch (error) {
+        console.error("Founder verification failed:", error);
+        window.location.replace("account.html");
+    }
+}
+
+/* ==========================================
+   INITIALIZE DASHBOARD
+========================================== */
 
 function initializeFounderDashboard() {
     initializeSidebar();
     initializeDashboardNavigation();
     initializeDateFilter();
+
+    console.log("Founder dashboard access verified.");
 }
 
 /* MOBILE SIDEBAR */
@@ -89,7 +136,8 @@ function initializeDashboardNavigation() {
 /* DATE FILTER */
 
 function initializeDateFilter() {
-    const periodSelector = document.getElementById("dashboardPeriod");
+    const periodSelector =
+        document.getElementById("dashboardPeriod");
 
     if (!periodSelector) return;
 
