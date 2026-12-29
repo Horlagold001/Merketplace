@@ -422,13 +422,11 @@ async function contactPoster(posterId, button) {
         if (!conversationId) {
             throw new Error("Conversation ID was not returned.");
         }
-
-       window.location.assign(
-    new URL(
-        "messages.html?conversation=" +
-        encodeURIComponent(conversationId),
-        window.location.href
-    ).href
+window.location.href =
+    window.location.origin +
+    "/messages.html?conversation=" +
+    encodeURIComponent(conversationId);
+     
 );
 
     } catch (error) {
