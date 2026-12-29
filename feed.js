@@ -4,8 +4,11 @@
 /* ==========================================
    ZENVORA MARKETPLACE
    HOMEPAGE FEED
-   SUPABASE INTEGRATION
+   PROFILE + MESSAGING INTEGRATION
 ========================================== */
+
+let homepageProfiles = new Map();
+let homepageCurrentUserId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     initializeHomepageFeed();
@@ -17,15 +20,20 @@ async function initializeHomepageFeed() {
     if (!feed) return;
 
     if (!window.supabaseClient) {
-        feed.innerHTML = "<p>Unable to connect to the marketplace. Please refresh.</p>";
-        console.error("Supabase client is not initialized.");
+        feed.innerHTML = "<p>Marketplace connection unavailable.</p>";
         return;
     }
 
     feed.innerHTML = "<p>Loading marketplace posts...</p>";
 
     try {
-        // GET ACTIVE POSTS
+        const { data: authData, error: authError } =
+            await window.supabaseClient.auth.getUser();
+
+        if (authError) throw authError;
+
+        homepageCurrentUserId = authData.user?.id || null;
+
         const { data: posts, error } = await window.supabaseClient
             .from("posts")
             .select(`
@@ -60,34 +68,42 @@ async function initializeHomepageFeed() {
             return;
         }
 
-        // GET AUTHORS' PROFILES
         const userIds = [...new Set(posts.map(post => post.user_id))];
 
         const { data: profiles, error: profileError } =
             await window.supabaseClient
                 .from("profiles")
-                .select("id, full_name, username, avatar_url, account_type")
+                .select(`
+                    id,
+                    full_name,
+                    username,
+                    avatar_url,
+                    account_type,
+                    bio,
+                    location,
+                    website,
+                    profession
+                `)
                 .in("id", userIds);
 
-        if (profileError) {
-            console.error("Could not load author profiles:", profileError);
-        }
+        if (profileError) throw profileError;
 
-        const profileMap = new Map(
+        homepageProfiles = new Map(
             (profiles || []).map(profile => [profile.id, profile])
         );
 
-        // DISPLAY POSTS
         feed.innerHTML = `
             <div class="marketplace-post-grid">
                 ${posts.map(post =>
                     createMarketplacePostCard(
                         post,
-                        profileMap.get(post.user_id)
+                        homepageProfiles.get(post.user_id)
                     )
                 ).join("")}
             </div>
         `;
+
+        initializeFeedActions(feed);
 
     } catch (error) {
         console.error("Homepage feed error:", error);
@@ -102,18 +118,11 @@ async function initializeHomepageFeed() {
 }
 
 /* ==========================================
-   CREATE POST CARD
+   CREATE MARKETPLACE CARD
 ========================================== */
 
 function createMarketplacePostCard(post, profile) {
-
     const authorName = profile?.full_name || "Zenvora Member";
-
-    const authorUsername = profile?.username
-        ? "@" + profile.username
-        : "";
-
-    const accountType = profile?.account_type || "member";
 
     const avatar = profile?.avatar_url
         ? `
@@ -142,16 +151,18 @@ function createMarketplacePostCard(post, profile) {
 
     const price = post.amount !== null && post.amount !== undefined
         ? `
-            <span class="marketplace-post-price">
+            <div class="marketplace-post-price">
                 ${escapeHTML(post.currency || "")}
                 ${Number(post.amount).toLocaleString()}
-            </span>
+            </div>
         `
         : "";
 
     const date = post.created_at
         ? new Date(post.created_at).toLocaleDateString()
         : "";
+
+    const isOwnPost = post.user_id === homepageCurrentUserId;
 
     return `
         <article class="marketplace-post-card">
@@ -160,9 +171,9 @@ function createMarketplacePostCard(post, profile) {
 
             <div class="marketplace-post-content">
 
-                <div class="marketplace-post-type">
+                <span class="marketplace-post-type">
                     ${escapeHTML(post.type || "Post")}
-                </div>
+                </span>
 
                 <h3>${escapeHTML(post.title)}</h3>
 
@@ -188,9 +199,9 @@ function createMarketplacePostCard(post, profile) {
                     <div>
                         <strong>${escapeHTML(authorName)}</strong>
                         <small>
-                            ${escapeHTML(authorUsername)}
-                            ${authorUsername ? " · " : ""}
-                            ${escapeHTML(accountType)}
+                            ${escapeHTML(profile?.username
+                                ? "@" + profile.username
+                                : profile?.account_type || "Member")}
                         </small>
                     </div>
                 </div>
@@ -199,10 +210,231 @@ function createMarketplacePostCard(post, profile) {
                     Posted ${escapeHTML(date)}
                 </small>
 
-            </div>
+                <div class="feed-card-actions">
 
+                    <button
+                        type="button"
+                        class="feed-profile-button"
+                        data-action="profile"
+                        data-user-id="${escapeHTML(post.user_id)}"
+                    >
+                        View Profile
+                    </button>
+
+                    <button
+                        type="button"
+                        class="feed-contact-button"
+                        data-action="contact"
+                        data-user-id="${escapeHTML(post.user_id)}"
+                        ${isOwnPost ? "disabled" : ""}
+                    >
+                        ${isOwnPost ? "Your Post" : "Contact Poster"}
+                    </button>
+
+                </div>
+
+            </div>
         </article>
     `;
+}
+
+/* ==========================================
+   FEED BUTTON ACTIONS
+========================================== */
+
+function initializeFeedActions(feed) {
+    feed.addEventListener("click", async event => {
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const userId = button.dataset.userId;
+
+        if (button.dataset.action === "profile") {
+            showPosterProfile(userId);
+        }
+
+        if (button.dataset.action === "contact") {
+            await contactPoster(userId, button);
+        }
+    });
+}
+
+/* ==========================================
+   VIEW POSTER PROFILE
+========================================== */
+
+function showPosterProfile(userId) {
+    const profile = homepageProfiles.get(userId);
+
+    if (!profile) {
+        alert("This profile is currently unavailable.");
+        return;
+    }
+
+    let modal = document.getElementById("posterProfileModal");
+
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "posterProfileModal";
+        modal.className = "poster-profile-modal";
+
+        document.body.appendChild(modal);
+    }
+
+    const name = profile.full_name || "Zenvora Member";
+
+    const avatar = profile.avatar_url
+        ? `
+            <img
+                src="${escapeHTML(profile.avatar_url)}"
+                class="poster-profile-avatar"
+                alt="${escapeHTML(name)}"
+            >
+        `
+        : `
+            <div class="poster-profile-avatar poster-avatar-placeholder">
+                ${escapeHTML(name.charAt(0).toUpperCase())}
+            </div>
+        `;
+
+    modal.innerHTML = `
+        <div class="poster-profile-overlay" data-close-profile></div>
+
+        <div class="poster-profile-box">
+
+            <button
+                type="button"
+                class="poster-profile-close"
+                data-close-profile
+                aria-label="Close profile"
+            >&times;</button>
+
+            ${avatar}
+
+            <h2>${escapeHTML(name)}</h2>
+
+            <p class="poster-profile-username">
+                ${escapeHTML(profile.username
+                    ? "@" + profile.username
+                    : "")}
+            </p>
+
+            <span class="poster-profile-type">
+                ${escapeHTML(profile.account_type || "Member")}
+            </span>
+
+            ${profile.profession
+                ? `<h4>${escapeHTML(profile.profession)}</h4>`
+                : ""}
+
+            ${profile.bio
+                ? `<p class="poster-profile-bio">${escapeHTML(profile.bio)}</p>`
+                : `<p class="poster-profile-bio">No biography available.</p>`}
+
+            ${profile.location
+                ? `<p class="poster-profile-info">Location: ${escapeHTML(profile.location)}</p>`
+                : ""}
+
+            ${profile.website
+                ? `<p class="poster-profile-info">Website: ${escapeHTML(profile.website)}</p>`
+                : ""}
+
+            <button
+                type="button"
+                class="feed-contact-button poster-modal-contact"
+                data-modal-contact="${escapeHTML(userId)}"
+                ${userId === homepageCurrentUserId ? "disabled" : ""}
+            >
+                Contact Poster
+            </button>
+
+        </div>
+    `;
+
+    modal.classList.add("show");
+    document.body.style.overflow = "hidden";
+
+    modal.querySelectorAll("[data-close-profile]").forEach(element => {
+        element.addEventListener("click", closePosterProfile);
+    });
+
+    modal.querySelector("[data-modal-contact]")?.addEventListener(
+        "click",
+        async event => {
+            await contactPoster(event.currentTarget.dataset.modalContact,
+                event.currentTarget);
+        }
+    );
+}
+
+function closePosterProfile() {
+    const modal = document.getElementById("posterProfileModal");
+
+    if (modal) modal.classList.remove("show");
+
+    document.body.style.overflow = "";
+}
+
+/* ==========================================
+   CONTACT POSTER
+========================================== */
+
+async function contactPoster(posterId, button) {
+    if (!posterId) return;
+
+    if (!homepageCurrentUserId) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    if (posterId === homepageCurrentUserId) {
+        alert("You cannot contact yourself.");
+        return;
+    }
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Opening chat...";
+
+    try {
+        const { data, error } = await window.supabaseClient.rpc(
+            "create_conversation",
+            {
+                p_recipient_id: posterId
+            }
+        );
+
+        if (error) throw error;
+
+        let conversationId = data;
+
+        if (Array.isArray(conversationId)) {
+            conversationId = conversationId[0];
+        }
+
+        if (conversationId && typeof conversationId === "object") {
+            conversationId =
+                conversationId.id || conversationId.conversation_id;
+        }
+
+        if (!conversationId) {
+            throw new Error("Conversation ID was not returned.");
+        }
+
+        window.location.href =
+            "messages.html?conversation=" +
+            encodeURIComponent(conversationId);
+
+    } catch (error) {
+        console.error("Contact poster error:", error);
+
+        alert("Unable to open this conversation. Please try again.");
+
+        button.disabled = false;
+        button.textContent = originalText;
+    }
 }
 
 /* ==========================================
