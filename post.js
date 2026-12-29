@@ -3,17 +3,23 @@
 
 /* ==========================================
    ZENVORA MARKETPLACE
-   POST FORM JAVASCRIPT
+   SUPABASE POSTING SYSTEM
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
     initializePostForm();
 });
 
-function initializePostForm() {
+async function initializePostForm() {
+
     const form = document.getElementById("createPostForm");
 
     if (!form) return;
+
+    if (!window.supabaseClient) {
+        console.error("Supabase client is not initialized.");
+        return;
+    }
 
     const postType = document.getElementById("postType");
     const amountLabel = document.getElementById("amountLabel");
@@ -29,16 +35,52 @@ function initializePostForm() {
 
     const imageInput = document.getElementById("postImage");
 
-    if (!postType || !amountLabel) return;
+    const submitButton = form.querySelector('[type="submit"]');
+
+    if (
+        !postType ||
+        !amountLabel ||
+        !amount ||
+        !deliveryGroup ||
+        !deadlineGroup ||
+        !employmentGroup ||
+        !deliveryTime ||
+        !deadline ||
+        !employmentType ||
+        !imageInput ||
+        !submitButton
+    ) {
+        console.error("One or more required posting form fields are missing.");
+        return;
+    }
+
+    /* ==========================================
+       STATUS MESSAGE
+    ========================================== */
 
     const statusMessage = document.createElement("p");
+
     statusMessage.id = "postStatusMessage";
     statusMessage.setAttribute("role", "status");
     statusMessage.setAttribute("aria-live", "polite");
 
-    form.querySelector(".post-form-actions").prepend(statusMessage);
+    const actions = form.querySelector(".post-form-actions");
+
+    if (actions) {
+        actions.prepend(statusMessage);
+    }
+
+    function showMessage(message, color = "#3978D5") {
+        statusMessage.textContent = message;
+        statusMessage.style.color = color;
+    }
+
+    /* ==========================================
+       IMAGE PREVIEW
+    ========================================== */
 
     const imagePreview = document.createElement("img");
+
     imagePreview.id = "postImagePreview";
     imagePreview.alt = "Selected post image preview";
     imagePreview.hidden = true;
@@ -50,9 +92,23 @@ function initializePostForm() {
 
     let imagePreviewURL = null;
 
-    // DYNAMIC POST FIELDS
+    function clearImagePreview() {
+
+        if (imagePreviewURL) {
+            URL.revokeObjectURL(imagePreviewURL);
+            imagePreviewURL = null;
+        }
+
+        imagePreview.hidden = true;
+        imagePreview.removeAttribute("src");
+    }
+
+    /* ==========================================
+       DYNAMIC POST FIELDS
+    ========================================== */
 
     function updatePostFields() {
+
         const type = postType.value;
 
         deliveryGroup.hidden = type !== "service";
@@ -69,26 +125,20 @@ function initializePostForm() {
         deadline.required = type === "project";
         employmentType.required = type === "job";
 
-        statusMessage.textContent = "";
+        showMessage("");
     }
 
     postType.addEventListener("change", updatePostFields);
 
     updatePostFields();
 
-    // IMAGE VALIDATION AND PREVIEW
+    /* ==========================================
+       IMAGE VALIDATION
+    ========================================== */
 
-    imageInput.addEventListener("change", () => {
-        const file = imageInput.files[0];
+    function validateImage(file) {
 
-        if (imagePreviewURL) {
-            URL.revokeObjectURL(imagePreviewURL);
-            imagePreviewURL = null;
-        }
-
-        imagePreview.hidden = true;
-
-        if (!file) return;
+        if (!file) return true;
 
         const allowedTypes = [
             "image/jpeg",
@@ -97,148 +147,382 @@ function initializePostForm() {
         ];
 
         if (!allowedTypes.includes(file.type)) {
-            alert("Please upload a JPG, PNG or WEBP image.");
-            imageInput.value = "";
-            return;
+            showMessage(
+                "Please upload a JPG, PNG or WEBP image.",
+                "#c0392b"
+            );
+
+            return false;
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            alert("Your image must not exceed 5MB.");
+            showMessage(
+                "Your image must not exceed 5MB.",
+                "#c0392b"
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+
+    imageInput.addEventListener("change", () => {
+
+        const file = imageInput.files[0];
+
+        clearImagePreview();
+
+        if (!file) return;
+
+        if (!validateImage(file)) {
             imageInput.value = "";
             return;
         }
 
         imagePreviewURL = URL.createObjectURL(file);
+
         imagePreview.src = imagePreviewURL;
         imagePreview.hidden = false;
+
+        showMessage("");
     });
 
-    // LOAD EXISTING POSTS
+    /* ==========================================
+       GET CURRENT USER
+    ========================================== */
 
-    function getSavedPosts() {
-        try {
-            const saved = JSON.parse(
-                localStorage.getItem("zenvoraPosts") || "[]"
+    async function getCurrentUser() {
+
+        const { data, error } =
+            await window.supabaseClient.auth.getUser();
+
+        if (error) throw error;
+
+        if (!data.user) {
+            window.location.href = "login.html";
+            return null;
+        }
+
+        return data.user;
+    }
+
+    /* ==========================================
+       GET USER ACCOUNT TYPE
+    ========================================== */
+
+    async function getUserProfile(userId) {
+
+        const { data, error } = await window.supabaseClient
+            .from("profiles")
+            .select("id, account_type, full_name")
+            .eq("id", userId)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error(
+                "Your Zenvora profile was not found. Please complete your profile first."
             );
+        }
 
-            return Array.isArray(saved) ? saved : [];
+        return data;
+    }
 
-        } catch (error) {
-            console.error("Could not read saved posts:", error);
-            return [];
+    /* ==========================================
+       CHECK POST PERMISSION
+    ========================================== */
+
+    function canPublish(accountType, postType) {
+
+        if (postType === "service") {
+            return accountType === "seller";
+        }
+
+        if (postType === "project" || postType === "job") {
+            return accountType === "buyer";
+        }
+
+        return false;
+    }
+
+    /* ==========================================
+       UPLOAD POST IMAGE
+    ========================================== */
+
+    async function uploadPostImage(file, userId) {
+
+        if (!file) return null;
+
+        const extension = {
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp"
+        }[file.type];
+
+        if (!extension) {
+            throw new Error("Unsupported image format.");
+        }
+
+        const filePath =
+            userId + "/" + Date.now() + "." + extension;
+
+        const { error } = await window.supabaseClient
+            .storage
+            .from("post-images")
+            .upload(filePath, file, {
+                cacheControl: "3600",
+                contentType: file.type,
+                upsert: false
+            });
+
+        if (error) throw error;
+
+        const { data } = window.supabaseClient
+            .storage
+            .from("post-images")
+            .getPublicUrl(filePath);
+
+        return {
+            url: data.publicUrl,
+            path: filePath
+        };
+    }
+
+    /* ==========================================
+       DELETE UPLOADED IMAGE IF NECESSARY
+    ========================================== */
+
+    async function removeUploadedImage(filePath) {
+
+        if (!filePath) return;
+
+        const { error } = await window.supabaseClient
+            .storage
+            .from("post-images")
+            .remove([filePath]);
+
+        if (error) {
+            console.error("Image cleanup failed:", error);
         }
     }
 
-    // SAVE SUBMITTED POST
+    /* ==========================================
+       SUBMIT POST
+    ========================================== */
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
+
         event.preventDefault();
 
-        statusMessage.textContent = "";
+        showMessage("");
 
         const selectedType = postType.value;
-        const postTitle = document.getElementById("postTitle").value.trim();
-        const description = document.getElementById("postDescription").value.trim();
+
+        const postTitle =
+            document.getElementById("postTitle").value.trim();
+
+        const description =
+            document.getElementById("postDescription").value.trim();
 
         const postAmount = amount.value;
+
         const imageFile = imageInput.files[0];
 
-        if (!selectedType || !postTitle || !description) {
-            alert("Please complete all required fields.");
+        /* BASIC VALIDATION */
+
+        if (
+            !selectedType ||
+            !postTitle ||
+            !description ||
+            !document.getElementById("postCategory").value
+        ) {
+            showMessage(
+                "Please complete all required fields.",
+                "#c0392b"
+            );
+
             return;
         }
 
-        if (postAmount !== "" &&
-            (!Number.isFinite(Number(postAmount)) || Number(postAmount) < 0)) {
-            alert("Please enter a valid amount.");
+        if (
+            postAmount !== "" &&
+            (
+                !Number.isFinite(Number(postAmount)) ||
+                Number(postAmount) < 0
+            )
+        ) {
+            showMessage("Please enter a valid amount.", "#c0392b");
             amount.focus();
             return;
         }
 
-        if (selectedType === "service" && !deliveryTime.value) {
-            alert("Please select a delivery time.");
+        if (
+            selectedType === "service" &&
+            !deliveryTime.value
+        ) {
+            showMessage("Please select a delivery time.", "#c0392b");
             deliveryTime.focus();
             return;
         }
 
-        if (selectedType === "project" && !deadline.value) {
-            alert("Please select a project deadline.");
+        if (
+            selectedType === "project" &&
+            !deadline.value
+        ) {
+            showMessage("Please select a project deadline.", "#c0392b");
             deadline.focus();
             return;
         }
 
-        if (selectedType === "job" && !employmentType.value) {
-            alert("Please select an employment type.");
+        if (
+            selectedType === "job" &&
+            !employmentType.value
+        ) {
+            showMessage("Please select an employment type.", "#c0392b");
             employmentType.focus();
             return;
         }
 
-        if (imageFile) {
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
+        if (!validateImage(imageFile)) return;
 
-            if (!allowedTypes.includes(imageFile.type) ||
-                imageFile.size > 5 * 1024 * 1024) {
-                alert("Please select a valid image not exceeding 5MB.");
-                return;
-            }
-        }
+        /* PREVENT DOUBLE SUBMISSION */
 
-        const post = {
-            id: "post_" + Date.now(),
-            type: selectedType,
-            title: postTitle,
-            description: description,
-            category: document.getElementById("postCategory").value,
-            amount: postAmount === "" ? null : Number(postAmount),
-            currency: document.getElementById("postCurrency").value,
-            location: document.getElementById("postLocation").value.trim(),
-            workArrangement: document.getElementById("workArrangement").value,
-            deliveryTime: selectedType === "service" ? deliveryTime.value : null,
-            deadline: selectedType === "project" ? deadline.value : null,
-            employmentType: selectedType === "job" ? employmentType.value : null,
-            createdAt: new Date().toISOString()
-        };
+        submitButton.disabled = true;
+        submitButton.textContent = "Publishing...";
 
-        const savedPosts = getSavedPosts();
-
-        savedPosts.unshift(post);
+        let uploadedImagePath = null;
 
         try {
-            localStorage.setItem(
-                "zenvoraPosts",
-                JSON.stringify(savedPosts)
+
+            /* AUTHENTICATION */
+
+            const user = await getCurrentUser();
+
+            if (!user) return;
+
+            /* ACCOUNT TYPE */
+
+            const profile = await getUserProfile(user.id);
+
+            if (!canPublish(profile.account_type, selectedType)) {
+
+                throw new Error(
+                    selectedType === "service"
+                        ? "Only seller accounts can publish services."
+                        : "Only buyer accounts can publish projects and jobs."
+                );
+            }
+
+            /* IMAGE UPLOAD */
+
+            let imageURL = null;
+
+            if (imageFile) {
+
+                const uploadedImage =
+                    await uploadPostImage(imageFile, user.id);
+
+                imageURL = uploadedImage.url;
+                uploadedImagePath = uploadedImage.path;
+            }
+
+            /* PREPARE DATABASE RECORD */
+
+            const postData = {
+
+                user_id: user.id,
+
+                type: selectedType,
+
+                title: postTitle,
+
+                description: description,
+
+                category:
+                    document.getElementById("postCategory").value,
+
+                amount:
+                    postAmount === ""
+                        ? null
+                        : Number(postAmount),
+
+                currency:
+                    document.getElementById("postCurrency").value,
+
+                location:
+                    document.getElementById("postLocation").value.trim() || null,
+
+                work_arrangement:
+                    document.getElementById("workArrangement").value || null,
+
+                delivery_time:
+                    selectedType === "service"
+                        ? deliveryTime.value
+                        : null,
+
+                deadline:
+                    selectedType === "project"
+                        ? deadline.value
+                        : null,
+
+                employment_type:
+                    selectedType === "job"
+                        ? employmentType.value
+                        : null,
+
+                image_url: imageURL,
+
+                status: "active"
+            };
+
+            /* SAVE TO SUPABASE */
+
+            const { data, error } = await window.supabaseClient
+                .from("posts")
+                .insert([postData])
+                .select()
+                .single();
+
+            if (error) throw error;
+
+            console.log("Zenvora post published:", data);
+
+            /* SUCCESS */
+
+            showMessage(
+                "Your post has been published successfully!",
+                "#218838"
             );
-
-            statusMessage.textContent =
-                "Your post has been submitted successfully on this browser.";
-
-            statusMessage.style.color = "#3978D5";
-
-            console.log("Zenvora post saved:", post);
 
             form.reset();
 
             updatePostFields();
 
-            if (imagePreviewURL) {
-                URL.revokeObjectURL(imagePreviewURL);
-                imagePreviewURL = null;
-            }
-
-            imagePreview.hidden = true;
-            imagePreview.removeAttribute("src");
+            clearImagePreview();
 
         } catch (error) {
-            console.error("Could not save post:", error);
 
-            statusMessage.textContent =
-                "Unable to save this post in browser storage. Please try again.";
+            console.error("Post submission failed:", error);
 
-            statusMessage.style.color = "#c0392b";
+            if (uploadedImagePath) {
+                await removeUploadedImage(uploadedImagePath);
+            }
+
+            showMessage(
+                error.message ||
+                "Unable to publish your post. Please try again.",
+                "#c0392b"
+            );
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Publish Post";
+
         }
+
     });
+
 }
