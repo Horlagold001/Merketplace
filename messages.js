@@ -3,86 +3,198 @@
 
 /* ==========================================
    ZENVORA MARKETPLACE
-   MESSAGES PAGE
-   FRONTEND VERSION
+   SUPABASE MESSAGING SYSTEM
 ========================================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-    initializeMessages();
-});
 
 let conversations = [];
 let activeConversationId = null;
+let currentUserId = null;
+let messagingChannel = null;
 
-function initializeMessages() {
-    loadConversations();
+document.addEventListener("DOMContentLoaded", initializeMessages);
 
+async function initializeMessages() {
     const searchInput = document.getElementById("conversationSearch");
     const messageForm = document.getElementById("messageForm");
-    const messageInput = document.getElementById("messageInput");
 
-    searchInput.addEventListener("input", displayConversations);
-    messageForm.addEventListener("submit", sendMessage);
+    if (!window.supabaseClient) {
+        showMessageError("Supabase is not initialized. Check supabase.js.");
+        return;
+    }
 
-    messageInput.addEventListener("input", () => {
-        messageInput.style.height = "auto";
-        messageInput.style.height =
-            Math.min(messageInput.scrollHeight, 120) + "px";
+    try {
+        const { data: authData, error: authError } =
+            await window.supabaseClient.auth.getUser();
+
+        if (authError) throw authError;
+
+        if (!authData.user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        currentUserId = authData.user.id;
+
+        if (searchInput) {
+            searchInput.addEventListener("input", displayConversations);
+        }
+
+        if (messageForm) {
+            messageForm.addEventListener("submit", sendMessage);
+        }
+
+        await loadConversations();
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedConversation = params.get("conversation");
+
+        if (requestedConversation) {
+            const found = conversations.find(
+                item => item.id === requestedConversation
+            );
+
+            if (found) {
+                await openConversation(requestedConversation);
+            }
+        }
+
+        subscribeToMessages();
+
+    } catch (error) {
+        console.error("Messages initialization error:", error);
+        showMessageError(error.message || "Unable to load messages.");
+    }
+}
+
+/* ==========================================
+   LOAD CONVERSATIONS
+========================================== */
+
+async function loadConversations() {
+    const client = window.supabaseClient;
+
+    const { data: memberships, error: membershipError } = await client
+        .from("conversation_participants")
+        .select("conversation_id, user_id")
+        .eq("user_id", currentUserId);
+
+    if (membershipError) throw membershipError;
+
+    if (!memberships || memberships.length === 0) {
+        conversations = [];
+        displayConversations();
+        return;
+    }
+
+    const conversationIds = [
+        ...new Set(memberships.map(item => item.conversation_id))
+    ];
+
+    const { data: conversationRows, error: conversationError } =
+        await client
+            .from("conversations")
+            .select("id, created_at")
+            .in("id", conversationIds)
+            .order("created_at", { ascending: false });
+
+    if (conversationError) throw conversationError;
+
+    const { data: participantRows, error: participantError } =
+        await client
+            .from("conversation_participants")
+            .select("conversation_id, user_id")
+            .in("conversation_id", conversationIds);
+
+    if (participantError) throw participantError;
+
+    const otherUserIds = [
+        ...new Set(
+            (participantRows || [])
+                .filter(item => item.user_id !== currentUserId)
+                .map(item => item.user_id)
+        )
+    ];
+
+    let profiles = [];
+
+    if (otherUserIds.length > 0) {
+        const { data, error } = await client
+            .from("profiles")
+            .select("id, full_name, username, avatar_url, account_type")
+            .in("id", otherUserIds);
+
+        if (error) throw error;
+
+        profiles = data || [];
+    }
+
+    const { data: messageRows, error: messageError } = await client
+        .from("messages")
+        .select("id, conversation_id, sender_id, content, is_read, created_at")
+        .in("conversation_id", conversationIds)
+        .order("created_at", { ascending: true });
+
+    if (messageError) throw messageError;
+
+    conversations = (conversationRows || []).map(conversation => {
+        const otherParticipant = (participantRows || []).find(
+            item =>
+                item.conversation_id === conversation.id &&
+                item.user_id !== currentUserId
+        );
+
+        const profile = profiles.find(
+            item => item.id === otherParticipant?.user_id
+        );
+
+        const messages = (messageRows || []).filter(
+            item => item.conversation_id === conversation.id
+        );
+
+        return {
+            id: conversation.id,
+            createdAt: conversation.created_at,
+            userId: otherParticipant?.user_id || null,
+            userName:
+                profile?.full_name ||
+                profile?.username ||
+                "Zenvora Member",
+            avatarUrl: profile?.avatar_url || "",
+            accountType: profile?.account_type || "",
+            messages
+        };
     });
 
     displayConversations();
 }
 
-/* LOAD TEMPORARY LOCAL CONVERSATIONS */
-
-function loadConversations() {
-    try {
-        const saved = localStorage.getItem("zenvoraConversations");
-        const parsed = saved ? JSON.parse(saved) : [];
-
-        conversations = Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-        console.error("Unable to load conversations:", error);
-        conversations = [];
-    }
-}
-
-/* SAVE TEMPORARY LOCAL CONVERSATIONS */
-
-function saveConversations() {
-    try {
-        localStorage.setItem(
-            "zenvoraConversations",
-            JSON.stringify(conversations)
-        );
-    } catch (error) {
-        console.error("Unable to save conversations:", error);
-        alert("Unable to save this message in browser storage.");
-    }
-}
-
-/* DISPLAY CONVERSATION LIST */
+/* ==========================================
+   DISPLAY CONVERSATION LIST
+========================================== */
 
 function displayConversations() {
     const list = document.getElementById("conversationList");
     const searchInput = document.getElementById("conversationSearch");
     const count = document.querySelector(".conversation-count");
 
-    const searchTerm = searchInput.value.trim().toLowerCase();
+    if (!list) return;
 
-    const filtered = conversations.filter(conversation => {
-        const name = String(conversation.userName || "").toLowerCase();
+    const searchTerm = searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
 
-        return name.includes(searchTerm);
-    });
+    const filtered = conversations.filter(conversation =>
+        conversation.userName.toLowerCase().includes(searchTerm)
+    );
 
     list.innerHTML = "";
 
-    count.textContent = conversations.length;
+    if (count) {
+        count.textContent = conversations.length;
+    }
 
     if (filtered.length === 0) {
         const empty = document.createElement("p");
-
         empty.className = "conversation-empty";
         empty.textContent = conversations.length === 0
             ? "You don't have any conversations yet."
@@ -104,13 +216,21 @@ function displayConversations() {
 
         const avatar = document.createElement("span");
         avatar.className = "conversation-avatar";
-        avatar.textContent = getInitial(conversation.userName);
+
+        if (conversation.avatarUrl) {
+            const image = document.createElement("img");
+            image.src = conversation.avatarUrl;
+            image.alt = conversation.userName;
+            avatar.appendChild(image);
+        } else {
+            avatar.textContent = getInitial(conversation.userName);
+        }
 
         const details = document.createElement("span");
         details.className = "conversation-details";
 
         const name = document.createElement("strong");
-        name.textContent = conversation.userName || "Zenvora Member";
+        name.textContent = conversation.userName;
 
         const preview = document.createElement("small");
         preview.textContent = getLastMessage(conversation);
@@ -126,29 +246,31 @@ function displayConversations() {
     });
 }
 
-/* GET USER INITIAL */
+/* ==========================================
+   HELPER FUNCTIONS
+========================================== */
 
 function getInitial(name) {
     return String(name || "U").trim().charAt(0).toUpperCase();
 }
 
-/* GET LAST MESSAGE */
-
 function getLastMessage(conversation) {
-    const messages = Array.isArray(conversation.messages)
-        ? conversation.messages
-        : [];
+    const messages = conversation.messages || [];
 
     if (messages.length === 0) return "No messages yet";
 
-    return messages[messages.length - 1].text || "Message";
+    const lastMessage = messages[messages.length - 1];
+
+    return lastMessage.content || "Message";
 }
 
-/* OPEN A CONVERSATION */
+/* ==========================================
+   OPEN CONVERSATION
+========================================== */
 
-function openConversation(conversationId) {
-    const conversation = conversations.find(item =>
-        item.id === conversationId
+async function openConversation(conversationId) {
+    const conversation = conversations.find(
+        item => item.id === conversationId
     );
 
     if (!conversation) return;
@@ -158,33 +280,81 @@ function openConversation(conversationId) {
     document.getElementById("chatEmpty").hidden = true;
     document.getElementById("activeChat").hidden = false;
 
-    document.getElementById("chatAvatar").textContent =
-        getInitial(conversation.userName);
+    const avatar = document.getElementById("chatAvatar");
+
+    if (avatar) {
+        avatar.src = conversation.avatarUrl || "";
+        avatar.alt = conversation.userName;
+    }
 
     document.getElementById("chatUserName").textContent =
-        conversation.userName || "Zenvora Member";
+        conversation.userName;
 
     document.getElementById("chatUserStatus").textContent =
-        "Conversation";
+        conversation.accountType || "Zenvora Member";
+
+    await loadConversationMessages(conversationId);
+
+    try {
+        const { error } = await window.supabaseClient.rpc(
+            "mark_conversation_messages_read",
+            { p_conversation_id: conversationId }
+        );
+
+        if (error) {
+            console.error("Unable to mark messages as read:", error);
+        }
+    } catch (error) {
+        console.error("Read status error:", error);
+    }
+
+    displayConversations();
+}
+
+/* ==========================================
+   LOAD CONVERSATION MESSAGES
+========================================== */
+
+async function loadConversationMessages(conversationId) {
+    const { data, error } = await window.supabaseClient
+        .from("messages")
+        .select("id, conversation_id, sender_id, content, is_read, created_at")
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        console.error("Message loading error:", error);
+        showMessageError("Unable to load this conversation.");
+        return;
+    }
+
+    const conversation = conversations.find(
+        item => item.id === conversationId
+    );
+
+    if (!conversation) return;
+
+    conversation.messages = data || [];
 
     displayMessages(conversation);
     displayConversations();
 }
 
-/* DISPLAY CHAT MESSAGES */
+/* ==========================================
+   DISPLAY CHAT MESSAGES
+========================================== */
 
 function displayMessages(conversation) {
     const chatMessages = document.getElementById("chatMessages");
 
+    if (!chatMessages) return;
+
     chatMessages.innerHTML = "";
 
-    const messages = Array.isArray(conversation.messages)
-        ? conversation.messages
-        : [];
+    const messages = conversation.messages || [];
 
     if (messages.length === 0) {
         const empty = document.createElement("p");
-
         empty.className = "chat-no-messages";
         empty.textContent = "No messages yet. Start the conversation.";
 
@@ -195,17 +365,17 @@ function displayMessages(conversation) {
     messages.forEach(message => {
         const wrapper = document.createElement("div");
 
-        wrapper.className = message.sender === "me"
+        wrapper.className = message.sender_id === currentUserId
             ? "message-bubble sent"
             : "message-bubble received";
 
         const text = document.createElement("p");
-        text.textContent = message.text || "";
+        text.textContent = message.content || "";
 
         const time = document.createElement("small");
 
-        time.textContent = message.createdAt
-            ? new Date(message.createdAt).toLocaleString()
+        time.textContent = message.created_at
+            ? new Date(message.created_at).toLocaleString()
             : "";
 
         wrapper.append(text, time);
@@ -215,9 +385,11 @@ function displayMessages(conversation) {
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-/* SEND A TEMPORARY LOCAL MESSAGE */
+/* ==========================================
+   SEND MESSAGE
+========================================== */
 
-function sendMessage(event) {
+async function sendMessage(event) {
     event.preventDefault();
 
     const input = document.getElementById("messageInput");
@@ -225,28 +397,88 @@ function sendMessage(event) {
 
     if (!messageText || !activeConversationId) return;
 
-    const conversation = conversations.find(item =>
-        item.id === activeConversationId
-    );
+    const sendButton = event.submitter ||
+        document.querySelector("#messageForm button[type='submit']");
 
-    if (!conversation) return;
+    if (sendButton) sendButton.disabled = true;
 
-    if (!Array.isArray(conversation.messages)) {
-        conversation.messages = [];
+    try {
+        const { error } = await window.supabaseClient
+            .from("messages")
+            .insert({
+                conversation_id: activeConversationId,
+                sender_id: currentUserId,
+                content: messageText
+            });
+
+        if (error) throw error;
+
+        input.value = "";
+
+        await loadConversationMessages(activeConversationId);
+
+    } catch (error) {
+        console.error("Send message error:", error);
+        showMessageError(error.message || "Unable to send your message.");
+    } finally {
+        if (sendButton) sendButton.disabled = false;
+    }
+}
+
+/* ==========================================
+   REAL-TIME MESSAGE UPDATES
+========================================== */
+
+function subscribeToMessages() {
+    if (messagingChannel) {
+        window.supabaseClient.removeChannel(messagingChannel);
     }
 
-    conversation.messages.push({
-        id: Date.now().toString(),
-        sender: "me",
-        text: messageText,
-        createdAt: new Date().toISOString()
-    });
+    messagingChannel = window.supabaseClient
+        .channel("zenvora-messages-" + currentUserId)
+        .on(
+            "postgres_changes",
+            {
+                event: "INSERT",
+                schema: "public",
+                table: "messages"
+            },
+            async payload => {
+                const conversationId = payload.new.conversation_id;
 
-    saveConversations();
+                if (
+                    conversations.some(
+                        item => item.id === conversationId
+                    )
+                ) {
+                    await loadConversations();
 
-    input.value = "";
-    input.style.height = "auto";
-
-    displayMessages(conversation);
-    displayConversations();
+                    if (activeConversationId === conversationId) {
+                        await loadConversationMessages(conversationId);
+                    }
+                }
+            }
+        )
+        .subscribe();
 }
+
+/* ==========================================
+   ERROR MESSAGE
+========================================== */
+
+function showMessageError(message) {
+    console.error(message);
+
+    const list = document.getElementById("conversationList");
+
+    if (list) {
+        list.innerHTML = "";
+
+        const error = document.createElement("p");
+        error.className = "conversation-empty";
+        error.textContent = message;
+
+        list.appendChild(error);
+    }
+}
+
