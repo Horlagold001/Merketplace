@@ -20,21 +20,62 @@
 
 <body>
 
-    <header class="site-header">
-        <div class="container header-container">
-            <a href="index.html" class="logo">Zenvora</a>
+   <!-- HEADER -->
+<header class="site-header">
+    <div class="container navbar">
 
-            <nav class="main-nav">
-                <a href="index.html">Home</a>
-                <a href="search.html">Explore</a>
-                <a href="services.html">Services</a>
-                <a href="projects.html">Projects</a>
-                <a href="jobs.html">Jobs</a>
-                <a href="messages.html" class="active">Messages</a>
-                <a href="account.html">Account</a>
-            </nav>
+        <a href="index.html" class="brand">
+            <span class="brand-mark">Z</span>
+            <span>ZENVORA</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="search.html">Search</a>
+            <a href="services.html">Services</a>
+            <a href="projects.html">Projects</a>
+            <a href="jobs.html">Jobs</a>
+            <a href="post.html">Post</a>
+            <a href="messages.html">Messages</a>
+
+            <a href="account.html"
+               id="accountNavLink"
+               style="display: none;">
+                Account
+            </a>
+
+            <a href="founder-dashboard.html"
+               id="founderDashboardLink"
+               style="display: none;">
+                Founder Dashboard
+            </a>
         </div>
-    </header>
+
+        <div class="nav-actions">
+
+            <a href="login.html"
+               class="btn btn-outline"
+               id="loginNavLink">
+                Log in
+            </a>
+
+            <a href="register.html"
+               class="btn btn-primary"
+               id="joinNavLink">
+                Join Zenvora
+            </a>
+
+            <button type="button"
+                    class="btn btn-outline"
+                    id="logoutNavButton"
+                    style="display: none;">
+                Log out
+            </button>
+
+        </div>
+
+    </div>
+</header>
 
     <main class="messages-page">
         <div class="container">
