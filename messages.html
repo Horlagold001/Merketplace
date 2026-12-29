@@ -1,212 +1,449 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Messages | Zenvora</title>
+"use strict";
 
-    <meta name="description" content="Communicate with buyers and sellers on Zenvora Marketplace.">
+/* ==========================================
+   ZENVORA MARKETPLACE
+   SUPABASE MESSAGING SYSTEM
+========================================== */
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+let conversations = [];
+let activeConversationId = null;
+let currentUserId = null;
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+document.addEventListener("DOMContentLoaded", initializeMessages);
 
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="messages.css">
-</head>
+/* INITIALIZE */
 
-<body>
+async function initializeMessages() {
+    const searchInput = document.getElementById("conversationSearch");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
 
-  
-<!-- HEADER -->
-<header class="site-header">
-    <div class="container navbar">
+    if (!window.supabaseClient) {
+        showMessageError("Supabase connection is unavailable.");
+        return;
+    }
 
-        <a href="index.html" class="brand">
-            <span class="brand-mark">Z</span>
-            <span>ZENVORA</span>
-        </a>
+    if (!searchInput || !messageForm || !messageInput) {
+        console.error("Messages page elements are missing.");
+        return;
+    }
 
-        <div class="nav-links">
-            <a href="index.html">Home</a>
-            <a href="search.html">Search</a>
-            <a href="services.html">Services</a>
-            <a href="projects.html">Projects</a>
-            <a href="jobs.html">Jobs</a>
-            <a href="post.html">Post</a>
-            <a href="messages.html">Messages</a>
+    searchInput.addEventListener("input", displayConversations);
+    messageForm.addEventListener("submit", sendMessage);
 
-            <a href="account.html"
-               id="accountNavLink"
-               style="display: none;">
-                Account
-            </a>
+    messageInput.addEventListener("input", () => {
+        messageInput.style.height = "auto";
+        messageInput.style.height =
+            Math.min(messageInput.scrollHeight, 120) + "px";
+    });
 
-            <a href="founder-dashboard.html"
-               id="founderDashboardLink"
-               style="display: none;">
-                Founder Dashboard
-            </a>
-        </div>
+    try {
+        const { data, error } =
+            await window.supabaseClient.auth.getUser();
 
-        <div class="nav-actions">
+        if (error) throw error;
 
-            <a href="login.html"
-               class="btn btn-outline"
-               id="loginNavLink">
-                Log in
-            </a>
+        if (!data.user) {
+            window.location.href = "login.html";
+            return;
+        }
 
-            <a href="register.html"
-               class="btn btn-primary"
-               id="joinNavLink">
-                Join Zenvora
-            </a>
+        currentUserId = data.user.id;
 
-            <button type="button"
-                    class="btn btn-outline"
-                    id="logoutNavButton"
-                    style="display: none;">
-                Log out
-            </button>
+        await loadConversations();
 
-        </div>
+        // Open conversation from a Contact Poster redirect.
+        const params = new URLSearchParams(window.location.search);
+        const conversationId = params.get("conversation");
 
-    </div>
-</header>
+        if (
+            conversationId &&
+            conversations.some(item => item.id === conversationId)
+        ) {
+            await openConversation(conversationId);
+        }
 
-    <!-- MAIN CONTENT -->
-    <main class="messages-page">
+    } catch (error) {
+        console.error("Messages initialization error:", error);
+        showMessageError("Unable to load your messages. Please refresh.");
+    }
+}
 
-        <section class="messages-intro">
-            <div>
-                <span class="section-label">COMMUNICATION</span>
-                <h1>Your Messages</h1>
-                <p>Connect and communicate with buyers and sellers.</p>
-            </div>
-        </section>
+/* LOAD CONVERSATIONS */
 
+async function loadConversations() {
+    const { data: participants, error } =
+        await window.supabaseClient
+            .from("conversation_participants")
+            .select("conversation_id, user_id")
+            .eq("user_id", currentUserId);
 
-        <!-- MESSAGES LAYOUT -->
-        <section class="messages-container">
+    if (error) throw error;
 
-            <!-- CONVERSATION LIST -->
-            <aside class="conversation-panel">
+    const conversationIds = [
+        ...new Set((participants || []).map(item => item.conversation_id))
+    ];
 
-                <div class="conversation-heading">
-                    <h2>Conversations</h2>
-                    <span class="conversation-count">0</span>
-                </div>
+    if (conversationIds.length === 0) {
+        conversations = [];
+        displayConversations();
+        return;
+    }
 
-                <div class="conversation-search">
-                    <input
-                        type="search"
-                        id="conversationSearch"
-                        placeholder="Search conversations..."
-                        aria-label="Search conversations"
-                    >
-                </div>
+    const [
+        { data: conversationRows, error: conversationError },
+        { data: otherParticipants, error: participantError },
+        { data: messages, error: messageError }
+    ] = await Promise.all([
+        window.supabaseClient
+            .from("conversations")
+            .select("id, updated_at")
+            .in("id", conversationIds),
 
-                <div class="conversation-list" id="conversationList">
-                    <!-- Real conversations will appear here -->
-                </div>
+        window.supabaseClient
+            .from("conversation_participants")
+            .select("conversation_id, user_id")
+            .in("conversation_id", conversationIds)
+            .neq("user_id", currentUserId),
 
-            </aside>
+        window.supabaseClient
+            .from("messages")
+            .select("id, conversation_id, sender_id, content, is_read, created_at")
+            .in("conversation_id", conversationIds)
+            .order("created_at", { ascending: true })
+            .limit(500)
+    ]);
 
+    if (conversationError) throw conversationError;
+    if (participantError) throw participantError;
+    if (messageError) throw messageError;
 
-            <!-- CHAT PANEL -->
-            <section class="chat-panel">
+    const otherUserIds = [
+        ...new Set((otherParticipants || []).map(item => item.user_id))
+    ];
 
-                <div class="chat-empty" id="chatEmpty">
+    let profiles = [];
 
-                    <div class="chat-empty-icon">
-                        <span>✉</span>
-                    </div>
+    if (otherUserIds.length > 0) {
+        const { data, error } = await window.supabaseClient
+            .from("profiles")
+            .select("id, full_name, username, avatar_url, account_type")
+            .in("id", otherUserIds);
 
-                    <h2>Your conversations will appear here</h2>
+        if (error) {
+            console.error("Unable to load participant profiles:", error);
+        } else {
+            profiles = data || [];
+        }
+    }
 
-                    <p>
-                        Select a conversation to start communicating
-                        with another Zenvora member.
-                    </p>
+    const profileMap = new Map(
+        profiles.map(profile => [profile.id, profile])
+    );
 
-                </div>
+    const conversationMap = new Map(
+        (conversationRows || []).map(item => [item.id, item])
+    );
 
+    conversations = conversationIds.map(id => {
+        const participant = otherParticipants.find(
+            item => item.conversation_id === id
+        );
 
-                <!-- ACTIVE CHAT AREA -->
-                <div class="active-chat" id="activeChat" hidden>
+        const profile = participant
+            ? profileMap.get(participant.user_id)
+            : null;
 
-                    <div class="chat-header">
+        const conversationMessages = (messages || []).filter(
+            message => message.conversation_id === id
+        );
 
-                        <div class="chat-user">
-                            <div class="chat-avatar" id="chatAvatar">U</div>
+        return {
+            id,
+            userId: participant?.user_id || null,
+            userName: profile?.full_name || "Zenvora Member",
+            username: profile?.username || "",
+            avatar: profile?.avatar_url || "",
+            accountType: profile?.account_type || "",
+            updatedAt: conversationMap.get(id)?.updated_at || "",
+            messages: conversationMessages
+        };
+    });
 
-                            <div>
-                                <h3 id="chatUserName">User</h3>
-                                <span id="chatUserStatus">Conversation</span>
-                            </div>
-                        </div>
+    conversations.sort((a, b) => {
+        const dateA = a.messages.length
+            ? new Date(a.messages[a.messages.length - 1].created_at).getTime()
+            : new Date(a.updatedAt || 0).getTime();
 
-                    </div>
+        const dateB = b.messages.length
+            ? new Date(b.messages[b.messages.length - 1].created_at).getTime()
+            : new Date(b.updatedAt || 0).getTime();
 
+        return dateB - dateA;
+    });
 
-                    <div class="chat-messages" id="chatMessages">
-                        <!-- Messages will appear here -->
-                    </div>
+    displayConversations();
+}
 
+/* DISPLAY CONVERSATION LIST */
 
-                    <form class="chat-form" id="messageForm">
+function displayConversations() {
+    const list = document.getElementById("conversationList");
+    const searchInput = document.getElementById("conversationSearch");
+    const count = document.querySelector(".conversation-count");
 
-                        <textarea
-                            id="messageInput"
-                            placeholder="Write your message..."
-                            rows="1"
-                            required
-                        ></textarea>
+    if (!list || !searchInput || !count) return;
 
-                        <button type="submit" class="send-message">
-                            Send
-                        </button>
+    const searchTerm = searchInput.value.trim().toLowerCase();
 
-                    </form>
+    const filtered = conversations.filter(conversation =>
+        conversation.userName.toLowerCase().includes(searchTerm) ||
+        conversation.username.toLowerCase().includes(searchTerm)
+    );
 
-                </div>
+    list.innerHTML = "";
+    count.textContent = conversations.length;
 
-            </section>
+    if (filtered.length === 0) {
+        const empty = document.createElement("p");
 
-        </section>
+        empty.className = "conversation-empty";
+        empty.textContent = conversations.length === 0
+            ? "You don't have any conversations yet."
+            : "No conversations match your search.";
 
-    </main>
+        list.appendChild(empty);
+        return;
+    }
 
+    filtered.forEach(conversation => {
+        const item = document.createElement("button");
 
-<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-    <a href="index.html" class="bottom-nav-item">
-        <span class="bottom-icon">⌂</span>
-        <span>Home</span>
-    </a>
-    <a href="search.html" class="bottom-nav-item">
-        <span class="bottom-icon">⌕</span>
-        <span>Explore</span>
-    </a>
-    <a href="post.html" class="bottom-nav-item post-nav-item">
-        <span class="post-icon">＋</span>
-        <span>Post</span>
-    </a>
-    <a href="messages.html" class="bottom-nav-item active">
-        <span class="bottom-icon">✉</span>
-        <span>Messages</span>
-    </a>
-    <a href="account.html" class="bottom-nav-item">
-        <span class="bottom-icon">◉</span>
-        <span>Profile</span>
-    </a>
-</nav>
+        item.type = "button";
+        item.className = "conversation-item";
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-<script src="app.js"></script>
-<script src="messages.js"></script>
-</body>
-</html>
+        if (conversation.id === activeConversationId) {
+            item.classList.add("active");
+        }
+
+        const avatar = document.createElement("span");
+        avatar.className = "conversation-avatar";
+
+        if (conversation.avatar) {
+            const image = document.createElement("img");
+            image.src = conversation.avatar;
+            image.alt = "";
+            avatar.appendChild(image);
+        } else {
+            avatar.textContent = getInitial(conversation.userName);
+        }
+
+        const details = document.createElement("span");
+        details.className = "conversation-details";
+
+        const name = document.createElement("strong");
+        name.textContent = conversation.userName;
+
+        const preview = document.createElement("small");
+        preview.textContent = getLastMessage(conversation);
+
+        details.append(name, preview);
+        item.append(avatar, details);
+
+        item.addEventListener("click", () => {
+            openConversation(conversation.id);
+        });
+
+        list.appendChild(item);
+    });
+}
+
+/* INITIAL */
+
+function getInitial(name) {
+    return String(name || "U").trim().charAt(0).toUpperCase();
+}
+
+/* LAST MESSAGE */
+
+function getLastMessage(conversation) {
+    const messages = conversation.messages || [];
+
+    if (messages.length === 0) return "No messages yet";
+
+    const last = messages[messages.length - 1];
+
+    return last.sender_id === currentUserId
+        ? "You: " + last.content
+        : last.content;
+}
+
+/* OPEN CONVERSATION */
+
+async function openConversation(conversationId) {
+    const conversation = conversations.find(
+        item => item.id === conversationId
+    );
+
+    if (!conversation) return;
+
+    activeConversationId = conversationId;
+
+    document.getElementById("chatEmpty").hidden = true;
+    document.getElementById("activeChat").hidden = false;
+
+    const avatar = document.getElementById("chatAvatar");
+
+    avatar.innerHTML = "";
+
+    if (conversation.avatar) {
+        const image = document.createElement("img");
+        image.src = conversation.avatar;
+        image.alt = "";
+        avatar.appendChild(image);
+    } else {
+        avatar.textContent = getInitial(conversation.userName);
+    }
+
+    document.getElementById("chatUserName").textContent =
+        conversation.userName;
+
+    document.getElementById("chatUserStatus").textContent =
+        conversation.accountType || "Zenvora Member";
+
+    await loadConversationMessages(conversationId);
+
+    displayConversations();
+
+    try {
+        await window.supabaseClient.rpc(
+            "mark_conversation_messages_read",
+            {
+                p_conversation_id: conversationId
+            }
+        );
+    } catch (error) {
+        console.error("Unable to mark messages as read:", error);
+    }
+}
+
+/* REFRESH CHAT MESSAGES */
+
+async function loadConversationMessages(conversationId) {
+    const { data, error } = await window.supabaseClient
+        .from("messages")
+        .select("id, conversation_id, sender_id, content, is_read, created_at")
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: true })
+        .limit(500);
+
+    if (error) throw error;
+
+    const conversation = conversations.find(
+        item => item.id === conversationId
+    );
+
+    if (!conversation) return;
+
+    conversation.messages = data || [];
+
+    displayMessages(conversation);
+}
+
+/* DISPLAY MESSAGES */
+
+function displayMessages(conversation) {
+    const chatMessages = document.getElementById("chatMessages");
+
+    chatMessages.innerHTML = "";
+
+    const messages = conversation.messages || [];
+
+    if (messages.length === 0) {
+        const empty = document.createElement("p");
+
+        empty.className = "chat-no-messages";
+        empty.textContent = "No messages yet. Start the conversation.";
+
+        chatMessages.appendChild(empty);
+        return;
+    }
+
+    messages.forEach(message => {
+        const wrapper = document.createElement("div");
+
+        wrapper.className = message.sender_id === currentUserId
+            ? "message-bubble sent"
+            : "message-bubble received";
+
+        const text = document.createElement("p");
+        text.textContent = message.content || "";
+
+        const time = document.createElement("small");
+        time.textContent = message.created_at
+            ? new Date(message.created_at).toLocaleString()
+            : "";
+
+        wrapper.append(text, time);
+        chatMessages.appendChild(wrapper);
+    });
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+/* SEND MESSAGE */
+
+async function sendMessage(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("messageInput");
+    const button = document.querySelector("#messageForm button");
+    const messageText = input.value.trim();
+
+    if (!messageText || !activeConversationId) return;
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+        const { error } = await window.supabaseClient
+            .from("messages")
+            .insert({
+                conversation_id: activeConversationId,
+                sender_id: currentUserId,
+                content: messageText
+            });
+
+        if (error) throw error;
+
+        input.value = "";
+        input.style.height = "auto";
+
+        await loadConversationMessages(activeConversationId);
+        await loadConversations();
+
+    } catch (error) {
+        console.error("Message sending error:", error);
+        alert("Unable to send your message. Please try again.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Send";
+    }
+}
+
+/* ERROR DISPLAY */
+
+function showMessageError(message) {
+    const list = document.getElementById("conversationList");
+
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    const error = document.createElement("p");
+    error.className = "conversation-empty";
+    error.textContent = message;
+
+    list.appendChild(error);
+}
