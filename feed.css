@@ -5,49 +5,48 @@
 ========================================== */
 
 #marketplaceFeed {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    width: 100%;
     margin-top: 35px;
 }
 
-.feed-empty {
-    grid-column: 1 / -1;
-    padding: 35px 20px;
-    text-align: center;
-    background: #FFFFFF;
-    border: 1px solid #E5EAF1;
-    border-radius: 16px;
+.marketplace-post-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
 }
 
-.feed-empty h3 {
-    color: #142D4E;
-    font-family: 'Manrope', sans-serif;
-    font-size: 18px;
-    margin-bottom: 8px;
-}
-
-.feed-empty p {
-    color: #718096;
-    font-size: 13px;
-}
-
-.feed-card {
+.marketplace-post-card {
     min-width: 0;
-    padding: 23px;
     background: #FFFFFF;
     border: 1px solid #E5EAF1;
     border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.feed-card:hover {
+.marketplace-post-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 25px rgba(20,45,78,0.08);
 }
 
-.feed-card-type {
-    display: inline-block;
+.marketplace-post-image {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+}
+
+.marketplace-post-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 22px;
+}
+
+.marketplace-post-type {
+    align-self: flex-start;
     padding: 5px 10px;
     background: #EAF1FC;
     color: #3978D5;
@@ -57,7 +56,7 @@
     text-transform: uppercase;
 }
 
-.feed-card h3 {
+.marketplace-post-card h3 {
     color: #142D4E;
     font-family: 'Manrope', sans-serif;
     font-size: 17px;
@@ -66,64 +65,130 @@
     overflow-wrap: anywhere;
 }
 
-.feed-card-description {
+.marketplace-post-description {
     color: #718096;
     font-size: 13px;
     line-height: 1.8;
     overflow-wrap: anywhere;
 }
 
-.feed-card-details {
+.marketplace-post-details {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 17px;
+}
+
+.marketplace-post-details span {
+    padding: 6px 9px;
+    background: #F4F7FB;
     color: #718096;
+    border-radius: 6px;
     font-size: 11px;
 }
 
-.feed-card-price {
+.marketplace-post-price {
     color: #142D4E;
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 800;
     margin-top: 17px;
 }
 
-.feed-card-footer {
+/* POSTER INFORMATION */
+
+.marketplace-post-author {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     border-top: 1px solid #E5EAF1;
-    padding-top: 15px;
-    margin-top: 18px;
+    padding-top: 16px;
+    margin-top: auto;
 }
 
-.feed-card-date {
-    color: #8A96A6;
-    font-size: 10px;
+.post-author-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
 }
 
-.feed-card-link {
+.post-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #EAF1FC;
     color: #3978D5;
-    font-size: 11px;
     font-weight: 700;
 }
 
+.marketplace-post-author strong {
+    display: block;
+    color: #142D4E;
+    font-size: 13px;
+}
+
+.marketplace-post-author small {
+    display: block;
+    color: #8A96A6;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.marketplace-post-date {
+    color: #8A96A6;
+    font-size: 10px;
+    margin-top: 12px;
+}
+
+/* EMPTY AND ERROR STATES */
+
+.feed-empty,
+.feed-error {
+    grid-column: 1 / -1;
+    padding: 35px 20px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 16px;
+}
+
+.feed-empty h3,
+.feed-error h3 {
+    color: #142D4E;
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+}
+
+.feed-empty p,
+.feed-error p {
+    color: #718096;
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+
 @media (max-width: 900px) {
-    #marketplaceFeed {
+    .marketplace-post-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 600px) {
     #marketplaceFeed {
-        grid-template-columns: 1fr;
-        gap: 13px;
         margin-top: 25px;
     }
 
-    .feed-card {
+    .marketplace-post-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .marketplace-post-content {
         padding: 19px;
+    }
+
+    .marketplace-post-image {
+        height: 200px;
     }
 }
