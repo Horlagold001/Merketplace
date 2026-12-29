@@ -4,6 +4,7 @@
 /* ==========================================
    ZENVORA MARKETPLACE
    HOMEPAGE FEED
+   ROLE-BASED VISIBILITY
    PROFILE + MESSAGING INTEGRATION
 ========================================== */
 
@@ -13,6 +14,10 @@ let homepageCurrentUserId = null;
 document.addEventListener("DOMContentLoaded", () => {
     initializeHomepageFeed();
 });
+
+/* ==========================================
+   INITIALIZE HOMEPAGE FEED
+========================================== */
 
 async function initializeHomepageFeed() {
     const feed = document.getElementById("marketplaceFeed");
@@ -27,12 +32,44 @@ async function initializeHomepageFeed() {
     feed.innerHTML = "<p>Loading marketplace posts...</p>";
 
     try {
+        // GET CURRENT AUTHENTICATED USER
+
         const { data: authData, error: authError } =
             await window.supabaseClient.auth.getUser();
 
         if (authError) throw authError;
 
         homepageCurrentUserId = authData.user?.id || null;
+
+        let currentAccountType = null;
+
+        // GET CURRENT USER ACCOUNT TYPE
+
+        if (homepageCurrentUserId) {
+            const { data: currentProfile, error: currentProfileError } =
+                await window.supabaseClient
+                    .from("profiles")
+                    .select("account_type")
+                    .eq("id", homepageCurrentUserId)
+                    .maybeSingle();
+
+            if (currentProfileError) throw currentProfileError;
+
+            currentAccountType =
+                currentProfile?.account_type?.toLowerCase().trim();
+
+            if (!["buyer", "seller"].includes(currentAccountType)) {
+                feed.innerHTML = `
+                    <div class="feed-error">
+                        <h3>Account information unavailable</h3>
+                        <p>Please complete your account profile and refresh.</p>
+                    </div>
+                `;
+                return;
+            }
+        }
+
+        // GET ALL ACTIVE POSTS
 
         const { data: posts, error } = await window.supabaseClient
             .from("posts")
@@ -68,6 +105,8 @@ async function initializeHomepageFeed() {
             return;
         }
 
+        // GET ALL POST AUTHORS
+
         const userIds = [...new Set(posts.map(post => post.user_id))];
 
         const { data: profiles, error: profileError } =
@@ -89,12 +128,57 @@ async function initializeHomepageFeed() {
         if (profileError) throw profileError;
 
         homepageProfiles = new Map(
-            (profiles || []).map(profile => [profile.id, profile])
+            (profiles || []).map(profile => [
+                profile.id,
+                profile
+            ])
         );
+
+        // ROLE-BASED POST VISIBILITY
+
+        let visiblePosts = posts;
+
+        // SELLERS SEE BUYER POSTS ONLY
+
+        if (currentAccountType === "seller") {
+            visiblePosts = posts.filter(post => {
+                const profile = homepageProfiles.get(post.user_id);
+
+                return profile?.account_type?.toLowerCase().trim() === "buyer";
+            });
+        }
+
+        // BUYERS SEE SELLER POSTS ONLY
+
+        else if (currentAccountType === "buyer") {
+            visiblePosts = posts.filter(post => {
+                const profile = homepageProfiles.get(post.user_id);
+
+                return profile?.account_type?.toLowerCase().trim() === "seller";
+            });
+        }
+
+        // LOGGED-OUT VISITORS SEE ALL POSTS
+
+        if (visiblePosts.length === 0) {
+            feed.innerHTML = `
+                <div class="feed-empty">
+                    <h3>No opportunities available</h3>
+                    <p>
+                        ${currentAccountType
+                            ? "There are no opportunities from the other account type yet. Check back soon."
+                            : "New services, projects and jobs will appear here."}
+                    </p>
+                </div>
+            `;
+            return;
+        }
+
+        // DISPLAY MARKETPLACE POSTS
 
         feed.innerHTML = `
             <div class="marketplace-post-grid">
-                ${posts.map(post =>
+                ${visiblePosts.map(post =>
                     createMarketplacePostCard(
                         post,
                         homepageProfiles.get(post.user_id)
@@ -182,6 +266,7 @@ function createMarketplacePostCard(post, profile) {
                 </p>
 
                 <div class="marketplace-post-details">
+
                     ${post.category
                         ? `<span>${escapeHTML(post.category)}</span>`
                         : ""}
@@ -189,21 +274,25 @@ function createMarketplacePostCard(post, profile) {
                     ${post.location
                         ? `<span>${escapeHTML(post.location)}</span>`
                         : ""}
+
                 </div>
 
                 ${price}
 
                 <div class="marketplace-post-author">
+
                     ${avatar}
 
                     <div>
                         <strong>${escapeHTML(authorName)}</strong>
+
                         <small>
                             ${escapeHTML(profile?.username
                                 ? "@" + profile.username
                                 : profile?.account_type || "Member")}
                         </small>
                     </div>
+
                 </div>
 
                 <small class="marketplace-post-date">
@@ -362,8 +451,10 @@ function showPosterProfile(userId) {
     modal.querySelector("[data-modal-contact]")?.addEventListener(
         "click",
         async event => {
-            await contactPoster(event.currentTarget.dataset.modalContact,
-                event.currentTarget);
+            await contactPoster(
+                event.currentTarget.dataset.modalContact,
+                event.currentTarget
+            );
         }
     );
 }
@@ -422,12 +513,11 @@ async function contactPoster(posterId, button) {
         if (!conversationId) {
             throw new Error("Conversation ID was not returned.");
         }
-window.location.href =
-    window.location.origin +
-    "/messages.html?conversation=" +
-    encodeURIComponent(conversationId);
-     
 
+        window.location.href =
+            window.location.origin +
+            "/messages.html?conversation=" +
+            encodeURIComponent(conversationId);
 
     } catch (error) {
         console.error("Contact poster error:", error);
