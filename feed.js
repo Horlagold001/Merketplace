@@ -427,7 +427,7 @@ window.location.href =
     "/messages.html?conversation=" +
     encodeURIComponent(conversationId);
      
-);
+
 
     } catch (error) {
         console.error("Contact poster error:", error);
