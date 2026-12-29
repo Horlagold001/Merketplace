@@ -423,9 +423,13 @@ async function contactPoster(posterId, button) {
             throw new Error("Conversation ID was not returned.");
         }
 
-        window.location.href =
-            "messages.html?conversation=" +
-            encodeURIComponent(conversationId);
+       window.location.assign(
+    new URL(
+        "messages.html?conversation=" +
+        encodeURIComponent(conversationId),
+        window.location.href
+    ).href
+);
 
     } catch (error) {
         console.error("Contact poster error:", error);
