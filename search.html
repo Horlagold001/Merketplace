@@ -1,12 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover professional services from talented sellers on Zenvora Marketplace.">
 
-    <meta name="description" content="Search services, projects, jobs and opportunities on Zenvora Marketplace.">
+    <meta name="theme-color" content="#142D4E">
 
-    <title>Search | Zenvora Marketplace</title>
+    <title>Explore Services | Zenvora Marketplace</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="search.css">
@@ -14,7 +16,6 @@
 
 <body>
 
-    <!-- HEADER -->
 <header class="site-header">
     <div class="container navbar">
 
@@ -24,13 +25,20 @@
         </a>
 
         <div class="nav-links">
+
             <a href="index.html">Home</a>
-            <a href="search.html">Search</a>
-            <a href="services.html">Services</a>
-            <a href="projects.html">Projects</a>
-            <a href="jobs.html">Jobs</a>
-            <a href="post.html">Post</a>
-            <a href="messages.html">Messages</a>
+
+            <a href="search.html" id="exploreNavLink" class="active">
+                Explore
+            </a>
+
+            <a href="post.html" id="postNavLink">
+                Post
+            </a>
+
+            <a href="messages.html" id="messagesNavLink">
+                Messages
+            </a>
 
             <a href="account.html"
                id="accountNavLink"
@@ -43,6 +51,7 @@
                style="display: none;">
                 Founder Dashboard
             </a>
+
         </div>
 
         <div class="nav-actions">
@@ -71,97 +80,127 @@
     </div>
 </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="search-page">
 
-        <section class="search-hero">
+<main class="search-page">
 
-            <span class="section-eyebrow">ZENVORA MARKETPLACE</span>
+    <section class="search-hero">
 
-            <h1>Find what you're looking for.</h1>
+        <span class="section-eyebrow">
+            ZENVORA MARKETPLACE
+        </span>
 
-            <p>
-                Discover services, talented professionals,
-                projects and job opportunities.
-            </p>
+        <h1>Discover services. Find talent.</h1>
 
-            <form id="searchPageForm" class="search-page-form">
+        <p>
+            Explore professional services offered by talented
+            sellers and find the right people to bring your ideas to life.
+        </p>
 
-                <div class="search-input-wrapper">
+        <form class="search-page-form" id="searchPageForm">
 
-                    <span class="search-icon">⌕</span>
+            <div class="search-input-wrapper">
 
-                    <input
-                        type="search"
-                        id="searchPageInput"
-                        name="search"
-                        placeholder="Search services, skills, projects or jobs..."
-                        aria-label="Search marketplace"
-                        required
-                    >
+                <span class="search-icon">⌕</span>
 
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Search
-                </button>
-
-            </form>
-
-        </section>
-
-
-        <!-- SEARCH CATEGORIES -->
-        <section class="search-categories">
-
-            <h2>Browse categories</h2>
-
-            <div class="search-category-grid">
-
-                <a href="services.html" class="search-category-card">
-                    <span class="category-icon">◈</span>
-                    <h3>Services</h3>
-                    <p>Find professionals offering services.</p>
-                </a>
-
-                <a href="projects.html" class="search-category-card">
-                    <span class="category-icon">▤</span>
-                    <h3>Projects</h3>
-                    <p>Discover projects and client opportunities.</p>
-                </a>
-
-                <a href="jobs.html" class="search-category-card">
-                    <span class="category-icon">◷</span>
-                    <h3>Jobs</h3>
-                    <p>Explore available job opportunities.</p>
-                </a>
+                <input
+                    type="search"
+                    id="searchPageInput"
+                    placeholder="Search services, skills or professionals..."
+                    autocomplete="off"
+                >
 
             </div>
 
-        </section>
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+        </form>
+
+    </section>
 
 
-        <!-- SEARCH RESULTS -->
-        <section class="search-results">
+    <section class="services-content">
 
-            <div class="search-results-heading">
-                <h2>Search results</h2>
-                <p id="searchResultsMessage">
-                    Enter a search term to discover opportunities.
+        <div class="services-heading">
+
+            <div>
+                <h2>Explore Services</h2>
+
+                <p>
+                    Discover services published by professionals on Zenvora.
                 </p>
             </div>
 
-            <div id="searchResultsList">
+            <a href="post.html"
+               class="btn btn-outline"
+               id="offerServiceButton">
+                Offer a Service
+            </a>
 
-                <!-- Real marketplace results will appear here. -->
+        </div>
 
-            </div>
 
-        </section>
+        <div class="services-filter">
 
-    </main>
+            <label for="serviceCategory">
+                Filter by category
+            </label>
 
-<!-- MOBILE BOTTOM NAVIGATION -->
+            <select id="serviceCategory">
+
+                <option value="all">All Services</option>
+
+                <option value="design">
+                    Design & Creative
+                </option>
+
+                <option value="development">
+                    Programming & Technology
+                </option>
+
+                <option value="writing">
+                    Writing & Translation
+                </option>
+
+                <option value="marketing">
+                    Digital Marketing
+                </option>
+
+                <option value="business">
+                    Business Services
+                </option>
+
+                <option value="other">
+                    Other Services
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="search-results-heading">
+
+            <h2>Available Services</h2>
+
+            <p id="searchResultsMessage" role="status" aria-live="polite">
+                Loading services...
+            </p>
+
+        </div>
+
+
+        <div id="servicesFeed" class="services-feed">
+
+            <!-- Supabase services will appear here. -->
+
+        </div>
+
+    </section>
+
+</main>
+
 
 <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
 
@@ -170,28 +209,38 @@
         <span>Home</span>
     </a>
 
-    <a href="search.html" class="bottom-nav-item active">
+    <a href="search.html"
+       class="bottom-nav-item active"
+       id="mobileExploreNavLink">
         <span class="bottom-icon">⌕</span>
         <span>Explore</span>
     </a>
 
-    <a href="post.html" class="bottom-nav-item post-nav-item">
+    <a href="post.html"
+       class="bottom-nav-item post-nav-item"
+       id="mobilePostNavLink">
         <span class="post-icon">＋</span>
         <span>Post</span>
     </a>
 
-    <a href="messages.html" class="bottom-nav-item">
+    <a href="messages.html"
+       class="bottom-nav-item"
+       id="mobileMessagesNavLink">
         <span class="bottom-icon">✉</span>
         <span>Messages</span>
     </a>
 
-    <a href="account.html" class="bottom-nav-item">
+    <a href="account.html"
+       class="bottom-nav-item"
+       id="mobileAccountNavLink">
         <span class="bottom-icon">◉</span>
         <span>Profile</span>
     </a>
 
 </nav>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 <script src="app.js"></script>
 <script src="search.js"></script>
