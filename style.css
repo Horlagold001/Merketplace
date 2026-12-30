@@ -1240,3 +1240,269 @@ button {
 
 }
 
+
+/* ==========================================
+   ZENVORA LANDING PAGE
+   PROFESSIONAL HOMEPAGE DESIGN
+========================================== */
+
+/* SECTION BACKGROUNDS */
+
+.marketplace-intro {
+    position: relative;
+    background: #FFFFFF;
+}
+
+.explore-section {
+    background:
+        radial-gradient(
+            circle at 90% 10%,
+            rgba(57, 120, 213, 0.06),
+            transparent 35%
+        ),
+        #F4F7FB;
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    max-width: 690px;
+}
+
+.section-heading h2 {
+    max-width: 650px;
+    letter-spacing: -1.6px;
+}
+
+.section-heading > p {
+    font-size: 15px;
+    max-width: 580px;
+}
+
+/* INTRODUCTION AND FEATURE GRID */
+
+.marketplace-intro-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 38px;
+}
+
+/* INTRODUCTION CARDS */
+
+.intro-card {
+    position: relative;
+    min-height: 250px;
+    padding: 30px 27px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    background: #FFFFFF;
+    border: 1px solid #E5EAF1;
+    border-radius: 17px;
+
+    box-shadow: 0 5px 22px rgba(20, 45, 78, 0.035);
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.intro-card:hover {
+    transform: translateY(-5px);
+    border-color: #BFD2EF;
+    box-shadow: 0 15px 35px rgba(20, 45, 78, 0.09);
+}
+
+/* CARD NUMBER */
+
+.intro-card-number {
+    min-width: 43px;
+    min-height: 36px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 11px;
+
+    color: #3978D5;
+    background: #EAF1FC;
+
+    border-radius: 8px;
+
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+}
+
+/* CARD TITLE */
+
+.intro-card h3 {
+    margin-top: 25px;
+
+    color: #142D4E;
+
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -0.4px;
+}
+
+/* CARD DESCRIPTION */
+
+.intro-card p {
+    margin-top: 11px;
+
+    color: #718096;
+
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+/* CARD BUTTON */
+
+.intro-card .btn {
+    margin-top: auto;
+    padding: 10px 15px;
+    font-size: 12px;
+}
+
+/* BUYER AND SELLER CARDS */
+
+.marketplace-intro-grid:has(.intro-card:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.marketplace-intro-grid:has(.intro-card:nth-child(2):last-child) .intro-card {
+    min-height: 265px;
+    padding: 32px;
+}
+
+/* HERO REFINEMENT */
+
+.hero {
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero h1 {
+    letter-spacing: -2.5px;
+}
+
+.hero-buttons .btn {
+    min-height: 49px;
+    padding-left: 23px;
+    padding-right: 23px;
+}
+
+/* HERO VISUAL REFINEMENT */
+
+.visual-card {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.floating-card {
+    z-index: 2;
+    box-shadow: 0 12px 30px rgba(20, 45, 78, 0.10);
+}
+
+/* FINAL CALL TO ACTION */
+
+.join-card {
+    box-shadow: 0 18px 45px rgba(20, 45, 78, 0.13);
+}
+
+.join-card .btn-light {
+    min-height: 48px;
+    padding-left: 22px;
+    padding-right: 22px;
+}
+
+/* FOOTER REFINEMENT */
+
+.site-footer {
+    background:
+        radial-gradient(
+            circle at 85% 0%,
+            rgba(57, 120, 213, 0.15),
+            transparent 35%
+        ),
+        #102640;
+}
+
+.footer-brand .brand-mark {
+    background: #3978D5;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .marketplace-intro-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .intro-card {
+        min-height: 235px;
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .marketplace-intro-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 25px;
+    }
+
+    .intro-card {
+        min-height: auto;
+        padding: 24px 21px;
+        border-radius: 14px;
+    }
+
+    .intro-card:hover {
+        transform: none;
+    }
+
+    .intro-card h3 {
+        margin-top: 18px;
+        font-size: 18px;
+    }
+
+    .intro-card p {
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .marketplace-intro-grid:has(.intro-card:nth-child(2):last-child) {
+        grid-template-columns: 1fr;
+    }
+
+    .marketplace-intro-grid:has(.intro-card:nth-child(2):last-child) .intro-card {
+        min-height: 230px;
+        padding: 24px 21px;
+    }
+
+    .section-heading h2 {
+        letter-spacing: -1.2px;
+    }
+
+    .section-heading > p {
+        font-size: 13px;
+    }
+
+}
