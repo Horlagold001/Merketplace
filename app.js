@@ -3,18 +3,78 @@
 
 /* ==========================================
    ZENVORA MARKETPLACE
-   MAIN JAVASCRIPT
+   MAIN JAVASCRIPT + PAGE PROTECTION
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
     console.log("Zenvora Marketplace is ready.");
-
     initializeMarketplace();
 });
+
+const FOUNDER_EMAIL = "zenvoratechhub@gmail.com";
+
+const MEMBER_PAGES = [
+    "search.html",
+    "post.html",
+    "messages.html",
+    "account.html"
+];
+
+const FOUNDER_PAGE = "founder-dashboard.html";
 
 function initializeMarketplace() {
     initializeSearch();
     initializeNavigation();
+}
+
+/* ==========================================
+   PAGE ACCESS PROTECTION
+========================================== */
+
+async function protectPage() {
+    const currentPage = window.location.pathname
+        .split("/")
+        .pop()
+        .toLowerCase();
+
+    const isMemberPage = MEMBER_PAGES.includes(currentPage);
+    const isFounderPage = currentPage === FOUNDER_PAGE;
+
+    if (!isMemberPage && !isFounderPage) return;
+
+    if (!window.supabaseClient) {
+        console.error("Supabase client is not initialized.");
+        window.location.replace("index.html");
+        return;
+    }
+
+    try {
+        const { data, error } =
+            await window.supabaseClient.auth.getUser();
+
+        if (error) throw error;
+
+        const user = data.user;
+
+        if (!user) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        if (
+            isFounderPage &&
+            user.email?.toLowerCase() !== FOUNDER_EMAIL
+        ) {
+            window.location.replace("index.html");
+            return;
+        }
+
+        document.documentElement.classList.remove("auth-checking");
+
+    } catch (error) {
+        console.error("Page protection error:", error);
+        window.location.replace("login.html");
+    }
 }
 
 /* ==========================================
@@ -50,14 +110,11 @@ function initializeSearch() {
 ========================================== */
 
 async function initializeNavigation() {
-
     const loginLink = document.getElementById("loginNavLink");
     const joinLink = document.getElementById("joinNavLink");
     const logoutButton = document.getElementById("logoutNavButton");
-
     const founderLink = document.getElementById("founderDashboardLink");
 
-    // Desktop navigation
     const authenticatedLinks = [
         document.getElementById("exploreNavLink"),
         document.getElementById("postNavLink"),
@@ -65,7 +122,6 @@ async function initializeNavigation() {
         document.getElementById("accountNavLink")
     ];
 
-    // Mobile navigation
     const mobileLinks = [
         document.getElementById("mobileExploreNavLink"),
         document.getElementById("mobilePostNavLink"),
@@ -79,43 +135,30 @@ async function initializeNavigation() {
     }
 
     try {
-
         const { data, error } =
             await window.supabaseClient.auth.getUser();
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         const user = data.user;
 
         if (user) {
-
-            /* REGISTERED USER */
-
-            // Hide login and registration buttons
             if (loginLink) loginLink.style.display = "none";
             if (joinLink) joinLink.style.display = "none";
 
-            // Show authenticated desktop navigation
             authenticatedLinks.forEach(link => {
                 if (link) link.style.display = "";
             });
 
-            // Show authenticated mobile navigation
             mobileLinks.forEach(link => {
                 if (link) link.style.display = "";
             });
 
-            // Show logout
             if (logoutButton) logoutButton.style.display = "";
-
-            // Founder dashboard access
-            const founderEmail = "zenvoratechhub@gmail.com";
 
             if (
                 founderLink &&
-                user.email?.toLowerCase() === founderEmail.toLowerCase()
+                user.email?.toLowerCase() === FOUNDER_EMAIL
             ) {
                 founderLink.style.display = "";
             } else if (founderLink) {
@@ -123,34 +166,24 @@ async function initializeNavigation() {
             }
 
         } else {
-
-            /* UNREGISTERED VISITOR */
-
-            // Show login and registration buttons
             if (loginLink) loginLink.style.display = "";
             if (joinLink) joinLink.style.display = "";
 
-            // Hide authenticated desktop navigation
             authenticatedLinks.forEach(link => {
                 if (link) link.style.display = "none";
             });
 
-            // Hide authenticated mobile navigation
             mobileLinks.forEach(link => {
                 if (link) link.style.display = "none";
             });
 
-            // Hide founder dashboard and logout
             if (founderLink) founderLink.style.display = "none";
             if (logoutButton) logoutButton.style.display = "none";
-
         }
 
     } catch (error) {
-
         console.error("Navigation authentication error:", error);
 
-        // Fail closed: do not expose member navigation
         authenticatedLinks.forEach(link => {
             if (link) link.style.display = "none";
         });
@@ -164,7 +197,6 @@ async function initializeNavigation() {
 
         if (loginLink) loginLink.style.display = "";
         if (joinLink) joinLink.style.display = "";
-
     }
 
     initializeLogout(logoutButton);
@@ -175,35 +207,33 @@ async function initializeNavigation() {
 ========================================== */
 
 function initializeLogout(logoutButton) {
-
     if (!logoutButton) return;
 
     logoutButton.addEventListener("click", async () => {
-
         logoutButton.disabled = true;
         logoutButton.textContent = "Logging out...";
 
         try {
-
             const { error } =
                 await window.supabaseClient.auth.signOut();
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
             window.location.href = "index.html";
 
         } catch (error) {
-
             console.error("Logout failed:", error);
 
             alert("Unable to log out. Please try again.");
 
             logoutButton.disabled = false;
             logoutButton.textContent = "Log out";
-
         }
-
     });
 }
+
+/* ==========================================
+   START PAGE PROTECTION
+========================================== */
+
+protectPage();
