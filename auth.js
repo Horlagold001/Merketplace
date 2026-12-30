@@ -110,7 +110,7 @@ function initializeRegistration() {
 
             if (data.session) {
                 showMessage("Your Zenvora account has been created successfully.");
-                window.location.href = "account.html";
+                window.location.href = "index.html";
             } else {
                 showMessage(
                     "Registration successful! Please check your email and click the verification link to activate your account."
