@@ -4,6 +4,7 @@
 /* ==========================================
    ZENVORA MARKETPLACE
    EXPLORE SERVICES
+   ROLE-BASED VISIBILITY
    SUPABASE INTEGRATION
 ========================================== */
 
@@ -13,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 let exploreServices = [];
 let exploreProfiles = new Map();
+let exploreCurrentProfile = null;
 
 async function initializeExplorePage() {
 
@@ -38,12 +40,51 @@ async function initializeExplorePage() {
     resultsMessage.textContent = "Loading services...";
 
     /* ==========================================
-       LOAD ACTIVE SERVICES FROM SUPABASE
+       GET CURRENT USER AND ACCOUNT TYPE
+    ========================================== */
+
+    async function loadCurrentProfile() {
+
+        const { data: authData, error: authError } =
+            await window.supabaseClient.auth.getUser();
+
+        if (authError) throw authError;
+
+        if (!authData.user) {
+            window.location.href = "login.html";
+            return null;
+        }
+
+        const { data: profile, error } = await window.supabaseClient
+            .from("profiles")
+            .select("id, full_name, account_type")
+            .eq("id", authData.user.id)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!profile) {
+            throw new Error("Your Zenvora profile could not be found.");
+        }
+
+        if (!["buyer", "seller"].includes(profile.account_type)) {
+            throw new Error("Your account type is not supported.");
+        }
+
+        return profile;
+    }
+
+    /* ==========================================
+       LOAD ACTIVE SERVICE POSTS
     ========================================== */
 
     async function loadServices() {
 
         try {
+
+            exploreCurrentProfile = await loadCurrentProfile();
+
+            if (!exploreCurrentProfile) return;
 
             const { data, error } = await window.supabaseClient
                 .from("posts")
@@ -53,9 +94,27 @@ async function initializeExplorePage() {
 
             if (error) throw error;
 
-            exploreServices = Array.isArray(data) ? data : [];
+            const allServices = Array.isArray(data) ? data : [];
 
-            await loadSellerProfiles();
+            await loadPostProfiles(allServices);
+
+            /*
+             * SELLERS SEE BUYER REQUESTS.
+             * BUYERS SEE SELLER OFFERS.
+             */
+
+            const oppositeRole =
+                exploreCurrentProfile.account_type === "seller"
+                    ? "buyer"
+                    : "seller";
+
+            exploreServices = allServices.filter(service => {
+
+                const author = exploreProfiles.get(service.user_id);
+
+                return author?.account_type === oppositeRole;
+
+            });
 
             displayServices();
 
@@ -64,38 +123,35 @@ async function initializeExplorePage() {
             console.error("Explore loading failed:", error);
 
             resultsMessage.textContent =
+                error.message ||
                 "Unable to load services. Please refresh and try again.";
-
         }
     }
 
     /* ==========================================
-       LOAD SELLER PROFILES
+       LOAD POST AUTHORS
     ========================================== */
 
-    async function loadSellerProfiles() {
+    async function loadPostProfiles(posts) {
 
         exploreProfiles.clear();
 
-        const sellerIds = [
+        const userIds = [
             ...new Set(
-                exploreServices
-                    .map(service => service.user_id)
+                posts
+                    .map(post => post.user_id)
                     .filter(Boolean)
             )
         ];
 
-        if (sellerIds.length === 0) return;
+        if (userIds.length === 0) return;
 
         const { data, error } = await window.supabaseClient
             .from("profiles")
-            .select("id, full_name")
-            .in("id", sellerIds);
+            .select("id, full_name, account_type")
+            .in("id", userIds);
 
-        if (error) {
-            console.error("Could not load seller profiles:", error);
-            return;
-        }
+        if (error) throw error;
 
         (data || []).forEach(profile => {
             exploreProfiles.set(profile.id, profile);
@@ -185,7 +241,7 @@ async function initializeExplorePage() {
 
         if (!searchTerm) return true;
 
-        const seller = exploreProfiles.get(service.user_id);
+        const author = exploreProfiles.get(service.user_id);
 
         const searchableContent = [
 
@@ -194,7 +250,7 @@ async function initializeExplorePage() {
             service.category,
             service.location,
             service.delivery_time,
-            seller?.full_name
+            author?.full_name
 
         ]
             .filter(Boolean)
@@ -212,6 +268,11 @@ async function initializeExplorePage() {
 
         const card = document.createElement("article");
         card.className = "service-card";
+
+        const author = exploreProfiles.get(service.user_id);
+
+        const isBuyerRequest =
+            author?.account_type === "buyer";
 
         if (service.image_url) {
 
@@ -232,6 +293,13 @@ async function initializeExplorePage() {
         const content = document.createElement("div");
         content.className = "service-card-content";
 
+        const postLabel = document.createElement("span");
+
+        postLabel.className = "service-category";
+        postLabel.textContent = isBuyerRequest
+            ? "Service Request"
+            : "Service Offer";
+
         const category = document.createElement("span");
 
         category.className = "service-category";
@@ -246,13 +314,13 @@ async function initializeExplorePage() {
         description.className = "service-description";
         description.textContent = service.description || "";
 
-        const seller = exploreProfiles.get(service.user_id);
+        const authorName = document.createElement("p");
 
-        const sellerName = document.createElement("p");
+        authorName.className = "service-seller";
 
-        sellerName.className = "service-seller";
-        sellerName.textContent =
-            "Seller: " + (seller?.full_name || "Zenvora Seller");
+        authorName.textContent =
+            (isBuyerRequest ? "Buyer: " : "Seller: ") +
+            (author?.full_name || "Zenvora Member");
 
         const details = document.createElement("div");
 
@@ -262,12 +330,22 @@ async function initializeExplorePage() {
 
         const amount = Number(service.amount);
 
-        price.textContent =
+        const hasAmount =
             service.amount !== null &&
             service.amount !== "" &&
-            Number.isFinite(amount)
-                ? `${service.currency || ""} ${amount.toLocaleString()}`
+            Number.isFinite(amount);
+
+        if (hasAmount) {
+
+            price.textContent =
+                `${service.currency || ""} ${amount.toLocaleString()}`;
+
+        } else {
+
+            price.textContent = isBuyerRequest
+                ? "Budget not specified"
                 : "Price not specified";
+        }
 
         const location = document.createElement("span");
 
@@ -277,14 +355,15 @@ async function initializeExplorePage() {
         details.append(price, location);
 
         content.append(
+            postLabel,
             category,
             title,
             description,
-            sellerName,
+            authorName,
             details
         );
 
-        if (service.delivery_time) {
+        if (service.delivery_time && !isBuyerRequest) {
 
             const delivery = document.createElement("p");
 
@@ -324,16 +403,16 @@ async function initializeExplorePage() {
         if (filteredServices.length === 0) {
 
             resultsMessage.textContent = searchTerm
-                ? "No services match your search. Try another keyword."
+                ? "No matching service posts found. Try another keyword."
                 : selectedCategory === "all"
-                    ? "No services are available yet."
-                    : "No services found in this category.";
+                    ? "No service posts from the other account type are available yet."
+                    : "No service posts found in this category.";
 
             return;
         }
 
         resultsMessage.textContent =
-            `${filteredServices.length} service(s) available.`;
+            `${filteredServices.length} service post(s) available.`;
 
         filteredServices.forEach(service => {
 
@@ -363,7 +442,6 @@ async function initializeExplorePage() {
         }
 
         window.history.replaceState({}, "", url);
-
     });
 
     /* ==========================================
@@ -393,3 +471,4 @@ async function initializeExplorePage() {
     await loadServices();
 
 }
+
