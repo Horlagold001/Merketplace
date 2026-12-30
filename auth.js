@@ -182,7 +182,7 @@ function initializeLogin() {
 
             showMessage("Welcome back to Zenvora!");
 
-            window.location.href = "account.html";
+            window.location.href = "index.html";
 
         } catch (error) {
             console.error("Login error:", error);
