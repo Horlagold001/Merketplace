@@ -3,7 +3,7 @@
 
 /* ==========================================
    ZENVORA MARKETPLACE
-   SUPABASE POSTING SYSTEM
+   SERVICES-ONLY POSTING SYSTEM
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -22,35 +22,36 @@ async function initializePostForm() {
     }
 
     const postType = document.getElementById("postType");
-    const amountLabel = document.getElementById("amountLabel");
+    const title = document.getElementById("postTitle");
+    const description = document.getElementById("postDescription");
+    const category = document.getElementById("postCategory");
     const amount = document.getElementById("postAmount");
-
+    const amountLabel = document.getElementById("amountLabel");
     const deliveryGroup = document.getElementById("deliveryTimeGroup");
-    const deadlineGroup = document.getElementById("projectDeadlineGroup");
-    const employmentGroup = document.getElementById("employmentTypeGroup");
-
     const deliveryTime = document.getElementById("deliveryTime");
-    const deadline = document.getElementById("projectDeadline");
-    const employmentType = document.getElementById("employmentType");
-
     const imageInput = document.getElementById("postImage");
-
     const submitButton = form.querySelector('[type="submit"]');
 
-    if (
-        !postType ||
-        !amountLabel ||
-        !amount ||
-        !deliveryGroup ||
-        !deadlineGroup ||
-        !employmentGroup ||
-        !deliveryTime ||
-        !deadline ||
-        !employmentType ||
-        !imageInput ||
-        !submitButton
-    ) {
-        console.error("One or more required posting form fields are missing.");
+    const pageTitle = document.getElementById("postPageTitle");
+    const pageDescription = document.getElementById("postPageDescription");
+    const formTitle = document.getElementById("postFormTitle");
+    const formDescription = document.getElementById("postFormDescription");
+
+    const requiredFields = [
+        postType,
+        title,
+        description,
+        category,
+        amount,
+        amountLabel,
+        deliveryGroup,
+        deliveryTime,
+        imageInput,
+        submitButton
+    ];
+
+    if (requiredFields.some(field => !field)) {
+        console.error("Required posting form fields are missing.");
         return;
     }
 
@@ -104,33 +105,164 @@ async function initializePostForm() {
     }
 
     /* ==========================================
-       DYNAMIC POST FIELDS
+       AUTHENTICATION
     ========================================== */
 
-    function updatePostFields() {
+    async function getCurrentUser() {
 
-        const type = postType.value;
+        const { data, error } =
+            await window.supabaseClient.auth.getUser();
 
-        deliveryGroup.hidden = type !== "service";
-        deadlineGroup.hidden = type !== "project";
-        employmentGroup.hidden = type !== "job";
+        if (error) throw error;
 
-        amountLabel.textContent = {
-            service: "Starting Price",
-            project: "Project Budget",
-            job: "Salary / Compensation"
-        }[type] || "Amount / Budget";
+        if (!data.user) {
+            window.location.href = "login.html";
+            return null;
+        }
 
-        deliveryTime.required = type === "service";
-        deadline.required = type === "project";
-        employmentType.required = type === "job";
+        return data.user;
+    }
+
+    /* ==========================================
+       GET USER PROFILE
+    ========================================== */
+
+    async function getUserProfile(userId) {
+
+        const { data, error } = await window.supabaseClient
+            .from("profiles")
+            .select("id, account_type, full_name")
+            .eq("id", userId)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            throw new Error(
+                "Your Zenvora profile was not found. Please complete your profile first."
+            );
+        }
+
+        if (!["buyer", "seller"].includes(data.account_type)) {
+            throw new Error("Your account type is not supported.");
+        }
+
+        return data;
+    }
+
+    /* ==========================================
+       ACCOUNT TYPE FORM DISPLAY
+    ========================================== */
+
+    let currentUser = null;
+    let currentProfile = null;
+
+    function updatePostForm() {
+
+        if (!currentProfile) return;
+
+        postType.value = "service";
+
+        const isSeller = currentProfile.account_type === "seller";
+
+        deliveryGroup.hidden = !isSeller;
+        deliveryTime.required = isSeller;
+
+        if (isSeller) {
+
+            if (pageTitle) {
+                pageTitle.textContent = "Offer Your Services.";
+            }
+
+            if (pageDescription) {
+                pageDescription.textContent =
+                    "Show buyers what you can do and connect with people who need your skills.";
+            }
+
+            if (formTitle) {
+                formTitle.textContent = "Offer a Service";
+            }
+
+            if (formDescription) {
+                formDescription.textContent =
+                    "Describe the service you provide so buyers can find you.";
+            }
+
+            amountLabel.textContent = "Starting Price";
+
+            title.placeholder =
+                "Example: Professional Website Development";
+
+            description.placeholder =
+                "Describe the service you offer, your skills, experience and what buyers will receive.";
+
+            if (document.getElementById("deliveryTimeLabel")) {
+                document.getElementById("deliveryTimeLabel").textContent =
+                    "Delivery Time";
+            }
+
+            deliveryTime.value = "";
+
+        } else {
+
+            if (pageTitle) {
+                pageTitle.textContent = "Request a Service.";
+            }
+
+            if (pageDescription) {
+                pageDescription.textContent =
+                    "Describe the service you need and connect with sellers who can help.";
+            }
+
+            if (formTitle) {
+                formTitle.textContent = "Request a Service";
+            }
+
+            if (formDescription) {
+                formDescription.textContent =
+                    "Tell sellers what you need so they can respond to your request.";
+            }
+
+            amountLabel.textContent = "Your Budget (Optional)";
+
+            title.placeholder =
+                "Example: I need a professional website developed";
+
+            description.placeholder =
+                "Describe the service you need, your requirements and expected results.";
+
+            deliveryTime.value = "";
+        }
 
         showMessage("");
     }
 
-    postType.addEventListener("change", updatePostFields);
+    /* ==========================================
+       LOAD ACCOUNT
+    ========================================== */
 
-    updatePostFields();
+    try {
+
+        currentUser = await getCurrentUser();
+
+        if (!currentUser) return;
+
+        currentProfile = await getUserProfile(currentUser.id);
+
+        updatePostForm();
+
+    } catch (error) {
+
+        console.error("Unable to load posting account:", error);
+
+        showMessage(
+            error.message || "Unable to load your account.",
+            "#c0392b"
+        );
+
+        submitButton.disabled = true;
+        return;
+    }
 
     /* ==========================================
        IMAGE VALIDATION
@@ -189,65 +321,6 @@ async function initializePostForm() {
     });
 
     /* ==========================================
-       GET CURRENT USER
-    ========================================== */
-
-    async function getCurrentUser() {
-
-        const { data, error } =
-            await window.supabaseClient.auth.getUser();
-
-        if (error) throw error;
-
-        if (!data.user) {
-            window.location.href = "login.html";
-            return null;
-        }
-
-        return data.user;
-    }
-
-    /* ==========================================
-       GET USER ACCOUNT TYPE
-    ========================================== */
-
-    async function getUserProfile(userId) {
-
-        const { data, error } = await window.supabaseClient
-            .from("profiles")
-            .select("id, account_type, full_name")
-            .eq("id", userId)
-            .maybeSingle();
-
-        if (error) throw error;
-
-        if (!data) {
-            throw new Error(
-                "Your Zenvora profile was not found. Please complete your profile first."
-            );
-        }
-
-        return data;
-    }
-
-    /* ==========================================
-       CHECK POST PERMISSION
-    ========================================== */
-
-    function canPublish(accountType, postType) {
-
-        if (postType === "service") {
-            return accountType === "seller";
-        }
-
-        if (postType === "project" || postType === "job") {
-            return accountType === "buyer";
-        }
-
-        return false;
-    }
-
-    /* ==========================================
        UPLOAD POST IMAGE
     ========================================== */
 
@@ -291,7 +364,7 @@ async function initializePostForm() {
     }
 
     /* ==========================================
-       DELETE UPLOADED IMAGE IF NECESSARY
+       CLEAN UP UPLOADED IMAGE
     ========================================== */
 
     async function removeUploadedImage(filePath) {
@@ -318,31 +391,27 @@ async function initializePostForm() {
 
         showMessage("");
 
-        const selectedType = postType.value;
+        if (!currentUser || !currentProfile) {
+            showMessage("Your account could not be verified.", "#c0392b");
+            return;
+        }
 
-        const postTitle =
-            document.getElementById("postTitle").value.trim();
+        const isSeller = currentProfile.account_type === "seller";
 
-        const description =
-            document.getElementById("postDescription").value.trim();
-
+        const postTitle = title.value.trim();
+        const postDescription = description.value.trim();
         const postAmount = amount.value;
-
         const imageFile = imageInput.files[0];
 
-        /* BASIC VALIDATION */
-
         if (
-            !selectedType ||
             !postTitle ||
-            !description ||
-            !document.getElementById("postCategory").value
+            !postDescription ||
+            !category.value
         ) {
             showMessage(
                 "Please complete all required fields.",
                 "#c0392b"
             );
-
             return;
         }
 
@@ -358,36 +427,13 @@ async function initializePostForm() {
             return;
         }
 
-        if (
-            selectedType === "service" &&
-            !deliveryTime.value
-        ) {
+        if (isSeller && !deliveryTime.value) {
             showMessage("Please select a delivery time.", "#c0392b");
             deliveryTime.focus();
             return;
         }
 
-        if (
-            selectedType === "project" &&
-            !deadline.value
-        ) {
-            showMessage("Please select a project deadline.", "#c0392b");
-            deadline.focus();
-            return;
-        }
-
-        if (
-            selectedType === "job" &&
-            !employmentType.value
-        ) {
-            showMessage("Please select an employment type.", "#c0392b");
-            employmentType.focus();
-            return;
-        }
-
         if (!validateImage(imageFile)) return;
-
-        /* PREVENT DOUBLE SUBMISSION */
 
         submitButton.disabled = true;
         submitButton.textContent = "Publishing...";
@@ -396,52 +442,45 @@ async function initializePostForm() {
 
         try {
 
-            /* AUTHENTICATION */
+            /* VERIFY ACCOUNT AGAIN */
 
-            const user = await getCurrentUser();
+            const verifiedUser = await getCurrentUser();
 
-            if (!user) return;
+            if (!verifiedUser) return;
 
-            /* ACCOUNT TYPE */
+            const verifiedProfile = await getUserProfile(verifiedUser.id);
 
-            const profile = await getUserProfile(user.id);
-
-            if (!canPublish(profile.account_type, selectedType)) {
-
-                throw new Error(
-                    selectedType === "service"
-                        ? "Only seller accounts can publish services."
-                        : "Only buyer accounts can publish projects and jobs."
-                );
+            if (verifiedProfile.account_type !== currentProfile.account_type) {
+                throw new Error("Your account details have changed. Please refresh the page.");
             }
 
-            /* IMAGE UPLOAD */
+            /* UPLOAD IMAGE */
 
             let imageURL = null;
 
             if (imageFile) {
 
                 const uploadedImage =
-                    await uploadPostImage(imageFile, user.id);
+                    await uploadPostImage(imageFile, verifiedUser.id);
 
                 imageURL = uploadedImage.url;
                 uploadedImagePath = uploadedImage.path;
             }
 
-            /* PREPARE DATABASE RECORD */
+            /* PREPARE SERVICE POST */
 
             const postData = {
 
-                user_id: user.id,
+                user_id: verifiedUser.id,
 
-                type: selectedType,
+                // Both offers and requests use the existing service type.
+                type: "service",
 
                 title: postTitle,
 
-                description: description,
+                description: postDescription,
 
-                category:
-                    document.getElementById("postCategory").value,
+                category: category.value,
 
                 amount:
                     postAmount === ""
@@ -458,19 +497,11 @@ async function initializePostForm() {
                     document.getElementById("workArrangement").value || null,
 
                 delivery_time:
-                    selectedType === "service"
-                        ? deliveryTime.value
-                        : null,
+                    isSeller ? deliveryTime.value : null,
 
-                deadline:
-                    selectedType === "project"
-                        ? deadline.value
-                        : null,
+                deadline: null,
 
-                employment_type:
-                    selectedType === "job"
-                        ? employmentType.value
-                        : null,
+                employment_type: null,
 
                 image_url: imageURL,
 
@@ -487,20 +518,20 @@ async function initializePostForm() {
 
             if (error) throw error;
 
-            console.log("Zenvora post published:", data);
-
-            /* SUCCESS */
+            console.log("Zenvora service post published:", data);
 
             showMessage(
-                "Your post has been published successfully!",
+                isSeller
+                    ? "Your service offer has been published successfully!"
+                    : "Your service request has been published successfully!",
                 "#218838"
             );
 
             form.reset();
 
-            updatePostFields();
-
             clearImagePreview();
+
+            updatePostForm();
 
         } catch (error) {
 
@@ -520,7 +551,6 @@ async function initializePostForm() {
 
             submitButton.disabled = false;
             submitButton.textContent = "Publish Post";
-
         }
 
     });
