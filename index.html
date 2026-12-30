@@ -7,9 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#142D4E">
 
-    <title>Zenvora | Global Marketplace</title>
+    <title>Zenvora | Global Opportunities Marketplace</title>
 
-    <meta name="description" content="Discover professional services, projects, jobs and opportunities worldwide with Zenvora.">
+    <meta name="description" content="Zenvora connects professionals, businesses and individuals with services, projects and opportunities worldwide.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="feed.css">
+
 </head>
 
 <body>
@@ -38,19 +38,24 @@
             <div class="nav-links">
 
                 <a href="index.html">Home</a>
-                <a href="search.html">Explore</a>
-                <a href="post.html">Post</a>
-                <a href="messages.html">Messages</a>
 
-                <a href="account.html"
-                   id="accountNavLink"
-                   style="display: none;">
+                <a href="search.html" id="exploreNavLink" style="display:none;">
+                    Explore
+                </a>
+
+                <a href="post.html" id="postNavLink" style="display:none;">
+                    Post
+                </a>
+
+                <a href="messages.html" id="messagesNavLink" style="display:none;">
+                    Messages
+                </a>
+
+                <a href="account.html" id="accountNavLink" style="display:none;">
                     Account
                 </a>
 
-                <a href="founder-dashboard.html"
-                   id="founderDashboardLink"
-                   style="display: none;">
+                <a href="founder-dashboard.html" id="founderDashboardLink" style="display:none;">
                     Founder Dashboard
                 </a>
 
@@ -58,22 +63,15 @@
 
             <div class="nav-actions">
 
-                <a href="login.html"
-                   class="btn btn-outline"
-                   id="loginNavLink">
+                <a href="login.html" class="btn btn-outline" id="loginNavLink">
                     Log in
                 </a>
 
-                <a href="register.html"
-                   class="btn btn-primary"
-                   id="joinNavLink">
+                <a href="register.html" class="btn btn-primary" id="joinNavLink">
                     Join Zenvora
                 </a>
 
-                <button type="button"
-                        class="btn btn-outline"
-                        id="logoutNavButton"
-                        style="display: none;">
+                <button type="button" class="btn btn-outline" id="logoutNavButton" style="display:none;">
                     Log out
                 </button>
 
@@ -96,39 +94,37 @@
 
                     <span class="hero-label">
                         <span class="status-dot"></span>
-                        A WORLD OF OPPORTUNITIES
+                        THE WORLD OF OPPORTUNITIES
                     </span>
 
                     <h1>
-                        Your skills.<br>
-                        Your business.<br>
-                        <span>Your opportunities.</span>
+                        Discover opportunities.<br>
+                        Connect with talent.<br>
+                        <span>Grow without limits.</span>
                     </h1>
 
                     <p>
-                        Discover professional services, connect with
-                        talented people, find projects and explore
-                        opportunities across the world.
+                        Zenvora brings professionals, businesses and
+                        individuals together to offer services, discover
+                        projects and access opportunities across the world.
                     </p>
 
                     <div class="hero-buttons">
 
-                        <a href="register.html?type=buyer"
-                           class="btn btn-primary">
+                        <a href="register.html?type=buyer" class="btn btn-primary">
                             Find a Professional
                         </a>
 
-                        <a href="register.html?type=seller"
-                           class="btn btn-outline">
+                        <a href="register.html?type=seller" class="btn btn-outline">
                             Offer Your Services
                         </a>
 
                     </div>
 
                     <div class="hero-note">
-                        <span>For individuals</span>
+                        <span>Individuals</span>
                         <span class="note-divider"></span>
-                        <span>For businesses</span>
+                        <span>Businesses</span>
                         <span class="note-divider"></span>
                         <span>Worldwide</span>
                     </div>
@@ -157,7 +153,7 @@
                         <div class="visual-bottom">
                             <span>Talent</span>
                             <span>Projects</span>
-                            <span>Opportunities</span>
+                            <span>Growth</span>
                         </div>
 
                     </div>
@@ -167,8 +163,8 @@
                         <span class="floating-symbol">↗</span>
 
                         <span>
-                            <strong>Offer services</strong>
-                            <small>Grow your business</small>
+                            <strong>Offer your skills</strong>
+                            <small>Reach more customers</small>
                         </span>
 
                     </div>
@@ -178,8 +174,8 @@
                         <span class="floating-symbol">◎</span>
 
                         <span>
-                            <strong>Find opportunities</strong>
-                            <small>Explore worldwide</small>
+                            <strong>Discover opportunities</strong>
+                            <small>Connect worldwide</small>
                         </span>
 
                     </div>
@@ -191,39 +187,7 @@
         </section>
 
 
-        <!-- SEARCH -->
-
-        <section class="search-section" id="search">
-
-            <div class="container">
-
-                <form class="search-box" id="marketplaceSearch">
-
-                    <span class="search-icon">⌕</span>
-
-                    <input
-                        type="search"
-                        id="searchInput"
-                        placeholder="Search for services, skills or opportunities..."
-                        aria-label="Search marketplace opportunities"
-                    >
-
-                    <button type="submit" class="btn btn-primary">
-                        Search
-                    </button>
-
-                </form>
-
-                <p class="search-caption">
-                    Discover matching opportunities from across the world.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- UNIFIED MARKETPLACE INTRODUCTION -->
+        <!-- INTRODUCTION -->
 
         <section class="marketplace-intro">
 
@@ -232,18 +196,19 @@
                 <div class="section-heading">
 
                     <span class="section-eyebrow">
-                        ONE MARKETPLACE. ENDLESS POSSIBILITIES.
+                        WELCOME TO ZENVORA
                     </span>
 
                     <h2>
-                        Everything you need<br>
-                        in one marketplace.
+                        One platform.<br>
+                        Multiple possibilities.
                     </h2>
 
                     <p>
-                        Whether you want to offer your skills, hire
-                        professionals, find projects or discover work,
-                        Zenvora connects you with opportunities worldwide.
+                        Whether you are a professional looking for customers,
+                        a business searching for talent, or an individual
+                        looking for opportunities, Zenvora gives you a place
+                        to connect and move forward.
                     </p>
 
                 </div>
@@ -253,36 +218,206 @@
         </section>
 
 
-        <!-- SHARED MARKETPLACE FEED -->
+        <!-- HOW IT WORKS -->
 
-        <section class="explore-section" id="explore">
+        <section class="explore-section">
 
             <div class="container">
 
-                <div class="explore-heading">
+                <div class="section-heading">
 
-                    <div>
+                    <span class="section-eyebrow">
+                        GETTING STARTED
+                    </span>
 
-                        <span class="section-eyebrow">
-                            THE ZENVORA COMMUNITY
-                        </span>
+                    <h2>How Zenvora works</h2>
 
-                        <h2>Explore opportunities</h2>
+                    <p>
+                        Getting started is simple. Create an account,
+                        connect with people and make opportunities happen.
+                    </p>
+
+                </div>
+
+
+                <div class="marketplace-intro-grid">
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">01</span>
+
+                        <h3>Create your account</h3>
 
                         <p>
-                            Discover services, projects and opportunities
-                            posted by buyers and sellers worldwide.
+                            Join Zenvora as a buyer or seller and build
+                            your professional presence.
                         </p>
 
                     </div>
 
-                    <a href="register.html" class="btn btn-outline">
-                        Join the marketplace
-                    </a>
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">02</span>
+
+                        <h3>Discover or publish</h3>
+
+                        <p>
+                            Explore available opportunities or publish
+                            your services, projects and jobs.
+                        </p>
+
+                    </div>
+
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">03</span>
+
+                        <h3>Connect and grow</h3>
+
+                        <p>
+                            Communicate with other members, collaborate
+                            and turn opportunities into progress.
+                        </p>
+
+                    </div>
 
                 </div>
 
-                <div id="marketplaceFeed"></div>
+            </div>
+
+        </section>
+
+
+        <!-- WHO ZENVORA IS FOR -->
+
+        <section class="marketplace-intro">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="section-eyebrow">
+                        BUILT FOR OPPORTUNITY
+                    </span>
+
+                    <h2>There is a place for you on Zenvora.</h2>
+
+                    <p>
+                        Zenvora creates connections between people who
+                        have skills, people who need services and
+                        businesses looking for the right talent.
+                    </p>
+
+                </div>
+
+
+                <div class="marketplace-intro-grid">
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">BUYERS</span>
+
+                        <h3>Find the right talent</h3>
+
+                        <p>
+                            Discover professionals, connect with service
+                            providers and publish projects or jobs.
+                        </p>
+
+                        <a href="register.html?type=buyer" class="btn btn-outline">
+                            Join as a Buyer
+                        </a>
+
+                    </div>
+
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">SELLERS</span>
+
+                        <h3>Showcase your skills</h3>
+
+                        <p>
+                            Present your services, reach potential customers
+                            and discover projects and work opportunities.
+                        </p>
+
+                        <a href="register.html?type=seller" class="btn btn-outline">
+                            Join as a Seller
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WHY ZENVORA -->
+
+        <section class="explore-section">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <span class="section-eyebrow">
+                        WHY ZENVORA
+                    </span>
+
+                    <h2>Built to connect possibilities.</h2>
+
+                </div>
+
+
+                <div class="marketplace-intro-grid">
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">01</span>
+
+                        <h3>Global connections</h3>
+
+                        <p>
+                            Connect with professionals, individuals and
+                            businesses beyond geographical boundaries.
+                        </p>
+
+                    </div>
+
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">02</span>
+
+                        <h3>More opportunities</h3>
+
+                        <p>
+                            Discover services, projects and jobs in one
+                            connected marketplace.
+                        </p>
+
+                    </div>
+
+
+                    <div class="intro-card">
+
+                        <span class="intro-card-number">03</span>
+
+                        <h3>Direct communication</h3>
+
+                        <p>
+                            Communicate with other members and build
+                            professional relationships.
+                        </p>
+
+                    </div>
+
+                </div>
 
             </div>
 
@@ -309,8 +444,9 @@
                         </h2>
 
                         <p>
-                            Join Zenvora and connect with people,
-                            businesses and opportunities beyond borders.
+                            Create your Zenvora account and start
+                            connecting with people, businesses and
+                            opportunities worldwide.
                         </p>
 
                         <a href="register.html" class="btn btn-light">
@@ -348,10 +484,11 @@
                     </a>
 
                     <p>
-                        Find talent. Offer services. Discover work.
+                        Find talent. Offer services. Discover opportunities.
                     </p>
 
                 </div>
+
 
                 <div class="footer-column">
 
@@ -362,6 +499,7 @@
 
                 </div>
 
+
                 <div class="footer-column">
 
                     <h3>Account</h3>
@@ -371,16 +509,18 @@
 
                 </div>
 
+
                 <div class="footer-column">
 
                     <h3>Company</h3>
 
                     <a href="#home">About Zenvora</a>
-                    <a href="#join">Contact</a>
+                    <a href="#join">Join Zenvora</a>
 
                 </div>
 
             </div>
+
 
             <div class="footer-bottom">
 
@@ -404,22 +544,22 @@
             <span>Home</span>
         </a>
 
-        <a href="search.html" class="bottom-nav-item">
+        <a href="search.html" class="bottom-nav-item" id="mobileExploreNavLink" style="display:none;">
             <span class="bottom-icon">⌕</span>
             <span>Explore</span>
         </a>
 
-        <a href="post.html" class="bottom-nav-item post-nav-item">
+        <a href="post.html" class="bottom-nav-item post-nav-item" id="mobilePostNavLink" style="display:none;">
             <span class="post-icon">＋</span>
             <span>Post</span>
         </a>
 
-        <a href="messages.html" class="bottom-nav-item">
+        <a href="messages.html" class="bottom-nav-item" id="mobileMessagesNavLink" style="display:none;">
             <span class="bottom-icon">✉</span>
             <span>Messages</span>
         </a>
 
-        <a href="account.html" class="bottom-nav-item">
+        <a href="account.html" class="bottom-nav-item" id="mobileAccountNavLink" style="display:none;">
             <span class="bottom-icon">◉</span>
             <span>Profile</span>
         </a>
@@ -434,7 +574,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 <script src="app.js"></script>
-<script src="feed.js"></script>
 
 </body>
 </html>
